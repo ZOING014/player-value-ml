@@ -1,0 +1,23 @@
+{
+ "version": "v1",
+ "trained": "2026-12-11",
+ "data": "final.xlsx, лист 24-25 (562 игрока, сезон 2024/25)",
+ "md5": "5c98b7a56450fbb728004d8dd55679c7",
+ "target": "log1p(market_value_mln)",
+ "algorithm": "CatBoost (глубина 4, lr=0.1, 300 итер., L2=4)",
+ "hyperparameters": {
+  "depth": 4,
+  "learning_rate": 0.1,
+  "iterations": 300,
+  "l2_leaf_reg": 4
+ },
+ "cv": {
+  "scheme": "GroupKFold(5) по игроку",
+  "mae_log": 0.404,
+  "mae_log_std": 0.028,
+  "r2_log": 0.753,
+  "mdape_pct": 33.2
+ },
+ "features": "22 числовых + 3 категориальных (план ПР2)",
+ "random_state": 42
+}

@@ -1,0 +1,14 @@
+# виртуальное окружение и кэши
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# артефакты, создаваемые при запуске (не версионируются)
+data/player_value.db
+data/processed/
+models/*.joblib
+reports/
+
+# системные
+.DS_Store

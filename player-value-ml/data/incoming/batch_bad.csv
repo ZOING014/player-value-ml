@@ -1,0 +1,136 @@
+player,club,position,Age,min,mp,gls,ast,xg,xA,pass_accuracy,accurate_passes,accurate_long_balls,chances_created,big_chances_created,dribbles_attempted,successful_crosses,tackles,interceptions,clearances,duels_won,saves,save_pct,goals_prevented,crdy,crdr,is_english,contract_years_left,market_value_mln,is_gk,season,club_main
+Lyle Foster,Burnley,ST,26,1372,26,3,2,3.27,0.49,70.0,196,7,10,2,10,1,16,4,20,66,0,0.0,0.0,4,0,0,2,8.0,0,25-26,Burnley
+Lyle Foster,Manchester United,RW,19,40,3,0,0,0.0,0.0,81.9,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0,0,1,3,5.0,0,25-26,Manchester United
+Lyle Foster,Leeds United,AM,26,1568,28,8,1,5.26,1.32,76.2,253,22,20,4,39,7,23,12,16,88,0,0.0,0.0,3,0,0,3,25.0,0,25-26,Leeds United
+Lyle Foster,Aston Villa,DM,25,1764,25,2,0,1.73,0.7,87.4,742,42,7,0,7,0,48,25,59,122,0,0.0,0.0,3,0,0,3,45.0,0,25-26,Aston Villa
+Lyle Foster,West Ham United,CB,26,1817,23,0,1,0.24,0.33,87.3,683,25,5,0,4,0,38,17,98,69,0,0.0,0.0,5,1,0,3,22.0,0,25-26,West Ham United
+,Manchester United,CB,21,2,1,0,0,0.0,0.0,81.9,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0,0,1,3,3.0,0,25-26,Manchester United
+,Tottenham Hotspur,RB,20,1,1,0,0,0.0,0.0,81.9,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0,0,1,3,1.0,0,25-26,Tottenham Hotspur
+,Wolverhampton Wanderers,RB,24,428,8,0,0,0.02,0.36,68.8,106,9,5,2,5,7,13,6,20,27,0,0.0,0.0,0,0,0,3,3.5,0,25-26,Wolverhampton Wanderers
+,Aston Villa,LB,24,1599,30,0,1,1.29,2.41,86.0,615,25,26,5,21,12,43,19,64,101,0,0.0,0.0,2,0,0,4,30.0,0,25-26,Aston Villa
+Solly March,Brighton & Hove Albion,RW,32,38,4,0,0,0.0,0.0,81.9,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0,0,1,3,1.0,0,25-26,Brighton & Hove Albion
+Viktor Gyökeres,Arsenal,ST,28,2230,36,14,1,12.43,1.94,62.4,199,1,20,4,7,3,7,1,19,74,0,0.0,0.0,5,0,0,4,0.0,0,25-26,Arsenal
+Andrey Santos,Chelsea,DM,22,1255,27,1,0,2.0,0.88,90.1,718,14,8,1,2,0,37,20,18,75,0,0.0,0.0,4,0,0,5,-11.0,0,25-26,Chelsea
+Dilane Bakwa,Nottingham Forest,RW,24,552,14,0,2,0.55,1.01,79.1,155,2,11,2,8,8,4,0,2,27,0,0.0,0.0,1,0,0,4,0.0,0,25-26,Nottingham Forest
+Tyrell Malacia,Manchester United,LB,27,15,3,0,0,0.0,0.0,81.9,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0,0,0,1,-13.0,0,25-26,Manchester United
+Wesley Fofana,Chelsea,CB,25,1726,25,0,1,0.72,0.62,92.1,1154,30,3,1,10,1,19,40,129,114,0,0.0,0.0,5,2,0,3,0.0,0,25-26,Chelsea
+Sam Johnstone,Wolverhampton Wanderers,GK,33,1080,12,0,0,0.0,0.05,55.9,245,127,0,0,0,0,0,0,0,0,39,61.9,-1.43,0,0,1,2,-15.0,1,25-26,Wolverhampton Wanderers
+Martin Dúbravka,Burnley,GK,37,3150,35,0,0,0.0,0.07,58.2,701,252,0,0,0,0,0,0,0,0,127,64.1,0.55,1,0,0,1,0.0,1,25-26,Burnley
+Harvey Elliott,Aston Villa,AM,23,110,5,0,0,0.29,0.09,84.1,69,1,1,0,0,1,0,0,1,3,0,0.0,0.0,0,0,1,2,-17.0,0,25-26,Aston Villa
+Robin Roefs,Sunderland,GK,23,3150,35,0,0,0.0,0.15,63.7,841,203,5,0,0,0,0,0,0,0,109,70.3,0.06,4,0,0,5,0.0,1,25-26,Sunderland
+Diogo Dalot,Manchester United,RB,27,2616,34,1,3,1.97,2.57,85.0,962,41,29,5,18,17,53,27,92,135,0,0.0,0.0,5,0,0,2,-19.0,0,25-26,Manchester United
+Joshua Dasilva,Brentford,RW,28,2,2,0,0,0.0,0.0,81.9,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0,0,1,1,1.5,0,25-26,Brentford
+Melker Ellborg,Sunderland,GK,23,270,3,0,0,0.0,0.02,46.9,46,13,0,0,0,0,0,0,0,0,10,83.3,0.6,0,0,0,4,0.8,1,25-26,Sunderland
+Granit Xhaka,Sunderland,DM,34,2903,34,1,6,1.03,3.71,83.7,1512,138,34,9,11,23,50,29,85,155,0,0.0,0.0,8,0,0,2,8.0,0,25-26,Sunderland
+Harrison Armstrong,Everton,DM,19,528,13,0,0,0.79,0.21,80.6,166,5,4,0,1,0,13,4,8,34,0,0.0,0.0,0,0,1,2,12.0,0,25-26,Everton
+Joe Knight,Brighton & Hove Albion,DM,21,1,1,0,0,0.0,0.0,81.9,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0,0,1,3,0.1,0,25-26,Brighton & Hove Albion
+Martín Zubimendi,Arsenal,DM,27,3001,38,5,1,2.84,2.26,87.3,1684,53,19,1,7,3,68,39,78,153,0,0.0,0.0,4,0,0,4,75.0,0,25-26,Arsenal
+Pascal Struijk,Leeds United,CB,27,2937,34,0,1,3.03,0.78,88.5,1627,71,12,2,4,0,39,31,207,174,0,0.0,0.0,5,0,0,5,22.0,0,25-26,Leeds United
+Daniel James,Leeds United,RW,28,553,19,0,0,0.94,0.73,60.5,72,3,9,1,6,7,7,1,8,28,0,0.0,0.0,0,0,0,3,10.0,0,25-26,Leeds United
+Piero Hincapié,Arsenal,LB,24,1792,25,1,2,0.36,1.63,88.9,744,22,13,2,7,4,48,26,88,100,0,0.0,0.0,2,0,0,5,50.0,0,25-26,Arsenal
+Jaydee Canvot,Crystal Palace,CB,20,1334,20,0,0,1.48,0.34,88.2,675,37,3,0,2,0,39,12,103,85,0,0.0,0.0,3,0,0,3,0.5,0,25-26,Crystal Palace
+Curtis Jones,Liverpool,DM,50,1929,34,1,2,2.78,2.79,91.6,1509,62,21,4,22,1,40,18,29,102,0,0.0,0.0,2,0,1,5,35.0,0,25-26,Liverpool
+Luke O'Nien,Sunderland,CB,31,564,40,0,1,0.15,0.14,83.7,205,16,2,0,1,0,6,6,30,24,0,0.0,0.0,1,1,1,1,0.7,0,25-26,Sunderland
+George Earthy,West Ham United,XY,22,8,1,0,0,0.0,0.0,81.9,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0,0,1,3,1.8,0,25-26,West Ham United
+Ryan Sessegnon,Real Madrid,LB,26,1822,27,3,1,1.71,1.81,76.4,519,21,14,3,9,6,48,25,64,79,0,0.0,0.0,0,0,1,1,22.0,0,25-26,Fulham
+Daniel Bentley,Wolverhampton Wanderers,GK,33,270,3,0,0,0.0,0.01,50.0,44,14,0,0,0,0,0,0,0,0,7,50.0,0.15,25,0,1,2,0.8,1,25-26,Wolverhampton Wanderers
+Ollie Scarles,West Ham United,LB,20,659,13,0,0,0.2,0.31,80.4,221,18,5,3,2,3,30,13,30,46,0,0.0,0.0,2,0,1,2,10.0,0,25-26,West Ham United
+Sandro Tonali,Newcastle United,CM,26,2543,35,0,2,1.74,2.89,84.4,1319,71,32,6,19,20,35,31,37,107,0,0.0,0.0,4,0,0,6,80.0,0,25-26,Newcastle United
+Jack Fletcher,Manchester United,AM,19,107,3,0,0,0.0,0.0,81.9,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0,0,1,1,1.5,0,25-26,Manchester United
+Brenden Aaronson,Leeds United,AM,26,2465,37,4,5,4.58,3.63,81.1,542,7,34,9,31,10,50,15,17,156,0,0.0,0.0,3,0,0,3,22.0,0,25-26,Leeds United
+Bernd Leno,Fulham,GK,34,3420,38,0,0,0.0,0.04,77.3,1078,173,0,0,0,0,0,0,0,0,98,65.8,-2.49,3,0,0,1,6.0,1,25-26,Fulham
+Enes Ünal,AFC Bournemouth,ST,29,214,23,1,0,0.0,0.0,81.9,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0,0,0,3,7.0,0,25-26,AFC Bournemouth
+Wilfried Gnonto,Leeds United,LW,22,524,23,0,1,0.41,0.72,76.6,167,6,9,1,5,2,18,3,12,35,0,0.0,0.0,3,0,0,2,16.0,0,25-26,Leeds United
+Tolu Arokodare,Wolverhampton Wanderers,ST,25,1407,33,3,1,5.47,0.45,60.4,163,1,12,1,18,0,7,5,43,141,0,0.0,0.0,1,0,0,3,20.0,0,25-26,Wolverhampton Wanderers
+Niclas Füllkrug,West Ham United,ST,33,408,8,0,0,0.86,0.23,61.3,57,1,7,0,0,0,2,2,4,21,0,0.0,0.0,0,0,0,2,3.5,0,25-26,West Ham United
+Nick Woltemade,Newcastle United,ST,24,1912,33,8,3,6.65,1.53,76.3,293,8,22,5,13,0,24,5,21,92,0,0.0,0.0,0,0,0,5,55.0,0,25-26,Newcastle United
+Ezri Konsa,Aston Villa,CB,29,3036,34,0,0,1.25,0.58,95.5,2003,61,5,1,8,1,22,23,122,100,0,0.0,0.0,0,1,1,4,40.0,0,25-26,Aston Villa
+Marcos Senesi,AFC Bournemouth,CB,29,3290,37,0,5,1.53,4.67,77.7,1801,182,24,7,6,8,62,56,253,196,0,0.0,0.0,8,0,0,4,25.0,0,25-26,AFC Bournemouth
+Robert Sánchez,Chelsea,GK,28,3041,35,0,1,0.0,0.07,66.7,871,199,5,0,0,0,0,0,0,0,98,67.6,2.34,3,1,0,4,22.0,1,25-26,Chelsea
+Christantus Uche,Crystal Palace,ST,23,159,14,0,0,0.0,0.0,81.9,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0,0,0,2,12.0,0,25-26,Crystal Palace
+Matheus Nunes,Manchester City,RB,28,2865,34,1,5,0.35,2.24,89.1,1922,61,28,6,28,16,57,30,100,157,0,0.0,0.0,5,0,0,2,50.0,0,25-26,Manchester City
+Frank Onyeka,Brentford,DM,28,88,6,0,1,0.0,0.0,81.9,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0,0,0,4,8.0,0,25-26,Brentford
+Mike Trésor,Burnley,LW,27,37,6,0,0,0.0,0.0,81.9,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0,0,0,2,2.0,0,25-26,Burnley
+Antonín Kinský,Tottenham Hotspur,GK,23,630,7,0,0,0.0,0.01,62.8,137,41,0,0,0,0,0,0,0,0,10,58.8,-0.53,1,0,0,5,15.0,1,25-26,Tottenham Hotspur
+Eberechi Eze,Arsenal,AM,28,1900,33,7,2,5.05,2.66,84.8,565,16,16,4,29,2,19,11,10,98,0,0.0,0.0,1,0,1,3,65.0,0,25-26,Arsenal
+Rodrigo Gomes,Wolverhampton Wanderers,RW,23,960,22,3,0,2.15,0.42,72.2,190,2,3,0,8,3,23,9,13,45,0,0.0,0.0,0,0,0,3,15.0,0,25-26,Wolverhampton Wanderers
+Dennis Cirkin,Sunderland,LB,24,320,8,0,0,0.08,0.03,77.8,77,1,0,0,3,1,8,5,14,18,0,0.0,0.0,2,0,0,5,6.0,0,25-26,Sunderland
+George Hemmings,Aston Villa,DM,19,25,2,0,0,0.0,0.0,81.9,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0,0,1,3,0.8,0,25-26,Aston Villa
+Caoimhín Kelleher,Brentford,GK,27,3330,37,0,0,0.0,0.26,65.3,845,248,2,0,0,0,0,0,0,0,110,69.2,1.88,1,0,0,4,28.0,1,25-26,Brentford
+Bafodé Diakité,AFC Bournemouth,CB,25,1275,18,0,0,0.02,0.18,88.0,659,34,3,0,0,0,20,12,83,60,0,0.0,0.0,1,0,0,4,25.0,0,25-26,AFC Bournemouth
+Veljko Milosavljević,AFC Bournemouth,CB,19,367,7,0,0,0.15,0.2,84.2,160,8,1,0,1,0,5,4,25,17,0,0.0,0.0,0,0,0,4,20.0,0,25-26,AFC Bournemouth
+Pascal Groß,Brighton & Hove Albion,DM,35,1636,19,1,3,1.45,3.83,85.9,922,36,39,5,7,40,29,12,24,61,0,0.0,0.0,2,0,0,1,2.5,0,25-26,Brighton & Hove Albion
+Sean Neave,Newcastle United,ST,19,13,1,0,0,0.0,0.0,81.9,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0,0,1,3,1.0,0,25-26,Newcastle United
+Bendito Mantato,Manchester United,RW,18,15,1,0,0,0.0,0.0,81.9,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0,0,1,3,0.4,0,25-26,Manchester United
+Fer López,Wolverhampton Wanderers,AM,22,229,9,0,1,0.17,0.61,72.8,75,1,3,1,3,1,1,0,1,10,0,0.0,0.0,1,0,0,4,16.0,0,25-26,Wolverhampton Wanderers
+Joshua Zirkzee,Manchester United,ST,25,608,24,2,1,2.95,0.35,74.3,182,3,11,2,5,2,9,1,11,40,0,0.0,0.0,3,0,0,3,20.0,0,25-26,Manchester United
+Maxime Estève,Burnley,CB,24,2937,34,0,0,0.75,0.66,86.9,1170,52,7,1,3,2,44,37,221,139,0,0.0,0.0,1,0,0,5,28.0,0,25-26,Burnley
+Adama Traoré,West Ham United,RW,30,377,24,0,0,0.69,0.58,77.9,81,1,3,1,12,5,2,0,2,23,0,0.0,0.0,1,0,0,2,6.0,0,25-26,West Ham United
+Adam Wharton,Crystal Palace,DM,22,2562,34,1,5,1.52,7.38,79.3,977,68,44,14,15,28,70,27,42,140,0,0.0,0.0,4,1,1,3,70.0,0,25-26,Crystal Palace
+Yéremi Pino,Crystal Palace,AM,24,2091,34,2,2,4.52,6.11,74.6,620,38,48,15,18,16,36,9,21,100,0,0.0,0.0,4,0,0,4,30.0,0,25-26,Crystal Palace
+Jamie Gittens,Chelsea,LW,22,490,16,0,2,0.82,0.93,79.2,118,3,9,2,13,3,8,2,3,32,0,0.0,0.0,0,0,1,6,30.0,0,25-26,Chelsea
+Morgan Rogers,Aston Villa,AM,24,3285,37,10,6,6.85,4.3,74.6,797,37,47,13,42,3,42,13,32,158,0,0.0,0.0,7,0,1,7,90.0,0,25-26,Aston Villa
+Dango Ouattara,Brentford,RW,24,2279,32,7,3,7.73,4.17,63.1,306,18,27,12,23,19,24,24,52,138,0,0.0,0.0,5,0,0,4,35.0,0,25-26,Brentford
+Jarrod Bowen,West Ham United,RM,29,3405,38,9,11,7.48,5.24,73.8,585,16,45,16,53,27,50,27,39,185,0,0.0,0.0,5,0,1,4,30.0,0,25-26,West Ham United
+Hjalmar Ekdal,Burnley,CB,28,1539,19,0,0,0.31,0.27,85.0,579,30,4,0,2,0,24,12,125,83,0,0.0,0.0,0,0,0,1,5.0,0,25-26,Burnley
+Ayden Heaven,Manchester United,CB,20,923,17,0,1,0.35,0.18,90.5,447,17,2,1,6,0,22,1,60,55,0,0.0,0.0,2,0,1,3,30.0,0,25-26,Manchester United
+Marcus Edwards,Burnley,RW,27,1064,23,1,3,1.5,1.85,82.5,279,6,20,6,14,5,11,2,4,45,0,0.0,0.0,0,0,0,3,6.0,0,25-26,Burnley
+Patrick Dorgu,Manchester United,LW,22,1445,26,4,4,2.33,1.85,76.0,384,7,27,6,11,15,48,15,32,149,0,0.0,0.0,5,0,0,4,35.0,0,25-26,Manchester United
+Crysencio Summerville,West Ham United,LW,24,2480,31,5,2,5.25,3.42,82.8,529,9,28,4,51,14,45,16,30,170,0,0.0,0.0,6,0,0,4,35.0,0,25-26,West Ham United
+Destiny Udogie,Tottenham Hotspur,LB,23,1340,20,0,1,0.19,0.75,85.5,500,4,12,2,6,5,31,7,25,66,0,0.0,0.0,4,0,0,4,30.0,0,25-26,Tottenham Hotspur
+Emiliano Martínez,Aston Villa,GK,34,2835,32,0,1,0.0,0.11,73.7,893,175,2,0,0,0,0,0,0,0,95,70.9,3.35,2,0,0,3,12.0,1,25-26,Aston Villa
+Gabriel Gudmundsson,Leeds United,LWB,27,2637,32,0,0,1.1,2.75,76.3,730,30,21,4,39,24,65,27,83,178,0,0.0,0.0,4,1,0,3,20.0,0,25-26,Leeds United
+Phil Foden,Manchester City,AM,26,2084,33,7,5,6.19,4.77,88.2,1067,50,54,11,25,40,34,9,12,96,0,0.0,0.0,4,0,1,4,70.0,0,25-26,Manchester City
+Youri Tielemans,Aston Villa,DM,29,1862,25,0,4,1.17,3.33,84.9,959,60,32,5,9,14,58,18,19,129,0,0.0,0.0,0,0,0,5,30.0,0,25-26,Aston Villa
+Boubacar Kamara,Aston Villa,DM,26,1418,18,1,3,0.49,0.86,88.3,722,31,15,0,14,0,37,18,20,116,0,0.0,0.0,5,0,0,4,40.0,0,25-26,Aston Villa
+David Raya,Arsenal,GK,31,3330,37,0,0,0.0,0.12,64.8,707,196,3,0,0,0,0,0,0,0,60,69.8,-0.46,1,0,0,2,30.0,1,25-26,Arsenal
+Riccardo Calafiori,Arsenal,LB,24,1707,26,1,2,3.34,0.76,85.6,647,20,9,0,16,3,32,15,50,104,0,0.0,0.0,5,0,0,3,55.0,0,25-26,Arsenal
+Taiwo Awoniyi,Nottingham Forest,ST,29,481,17,4,1,3.58,0.77,80.0,60,0,6,2,2,0,2,1,4,20,0,0.0,0.0,2,0,0,3,8.0,0,25-26,Nottingham Forest
+Max Dowman,Arsenal,RW,16,153,6,1,0,1.19,0.32,88.5,46,1,4,0,6,1,2,1,0,15,0,0.0,0.0,0,0,1,3,30.0,0,25-26,Arsenal
+Sean Longstaff,Leeds United,AM,28,1006,23,2,2,1.25,1.91,84.6,380,15,25,6,2,27,38,12,11,67,0,0.0,0.0,2,0,1,3,15.0,0,25-26,Leeds United
+Daniel Muñoz,Crystal Palace,RWB,30,2403,29,4,3,2.44,3.97,79.2,653,26,27,8,2,14,74,26,97,138,0,0.0,0.0,7,0,0,3,22.0,0,25-26,Crystal Palace
+Nayef Aguerd,West Ham United,CB,30,180,2,0,0,0.1,0.03,90.4,104,6,0,0,1,0,1,1,11,7,0,0.0,0.0,0,0,0,3,15.0,0,25-26,West Ham United
+Bertrand Traoré,Sunderland,RW,31,638,12,1,0,0.59,0.24,79.4,143,3,8,2,14,1,11,2,6,42,0,0.0,0.0,1,0,0,1,4.0,0,25-26,Sunderland
+Hamed Traorè,AFC Bournemouth,AM,26,16,1,0,1,0.0,0.0,81.9,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0,0,0,4,15.0,0,25-26,AFC Bournemouth
+Jean-Philippe Mateta,Crystal Palace,ST,29,2222,32,12,0,14.61,1.31,62.2,196,11,9,2,14,5,10,6,46,110,0,0.0,0.0,2,0,0,1,30.0,0,25-26,Crystal Palace
+Myles Lewis-Skelly,Arsenal,LB,20,698,20,0,0,0.1,0.2,91.6,350,9,4,0,8,0,8,5,11,38,0,0.0,0.0,3,0,1,4,45.0,0,25-26,Arsenal
+Carlos Baleba,Brighton & Hove Albion,DM,22,1662,31,0,0,0.75,0.76,86.1,644,34,9,1,12,0,37,29,32,102,0,0.0,0.0,5,0,0,5,55.0,0,25-26,Brighton & Hove Albion
+James McAtee,Nottingham Forest,DM,24,289,14,0,1,0.17,0.37,84.3,102,3,6,1,3,0,7,3,3,16,0,0.0,0.0,1,0,1,4,18.0,0,25-26,Nottingham Forest
+Mikel Merino,Arsenal,CM,30,1027,22,4,3,3.15,1.46,75.9,281,8,12,4,5,0,26,10,19,79,0,0.0,0.0,1,0,0,2,25.0,0,25-26,Arsenal
+Lewis Hall,Newcastle United,LB,22,2179,30,1,1,1.01,2.75,85.2,1075,47,25,5,37,20,54,28,77,158,0,0.0,0.0,4,0,1,5,40.0,0,25-26,Newcastle United
+Abdukodir Khusanov,Manchester City,CB,22,1429,21,0,0,0.68,0.57,91.8,991,41,6,0,7,1,27,33,56,55,0,0.0,0.0,2,0,0,5,50.0,0,25-26,Manchester City
+Loum Tchaouna,Burnley,RW,23,1270,29,2,1,1.24,0.93,75.1,257,13,13,1,7,10,18,2,10,54,0,0.0,0.0,2,0,0,5,13.0,0,25-26,Burnley
+David Møller Wolfe,Wolverhampton Wanderers,LB,24,1049,22,0,2,0.12,1.08,74.2,193,14,8,3,5,8,10,7,31,30,0,0.0,0.0,1,0,0,4,8.0,0,25-26,Wolverhampton Wanderers
+Rico Lewis,Manchester City,RB,21,402,11,0,1,0.19,1.39,84.6,241,9,7,2,2,0,5,7,6,17,0,0.0,0.0,2,0,1,4,28.0,0,25-26,Manchester City
+Victor Nilsson Lindelöf,Aston Villa,CB,32,944,17,0,1,0.28,0.12,94.2,602,13,2,1,0,0,7,8,34,19,0,0.0,0.0,0,0,0,1,5.0,0,25-26,Aston Villa
+Thierno Barry,Everton,ST,24,1915,38,8,0,8.05,0.47,60.5,219,1,12,2,9,1,6,5,25,153,0,0.0,0.0,3,0,0,3,30.0,0,25-26,Everton
+Michael Keane,Everton,CB,33,2590,33,3,1,2.32,0.51,85.5,942,61,2,0,6,0,36,37,203,160,0,0.0,0.0,1,1,1,1,3.0,0,25-26,Everton
+Fabian Schär,Newcastle United,CB,34,1091,16,0,0,0.98,0.61,84.4,672,71,4,0,0,1,14,18,71,66,0,0.0,0.0,1,0,0,1,4.0,0,25-26,Newcastle United
+Tom Edozie,Wolverhampton Wanderers,LW,20,12,3,1,0,0.0,0.0,81.9,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0,0,1,3,0.2,0,25-26,Wolverhampton Wanderers
+Jaydon Banel,Burnley,LW,22,9,1,0,0,0.0,0.0,81.9,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0,0,0,3,1.0,0,25-26,Burnley
+Georginio Rutter,Brighton & Hove Albion,ST,24,1790,32,3,3,2.95,2.93,69.5,303,16,25,8,28,3,32,11,26,113,0,0.0,0.0,2,0,0,2,30.0,0,25-26,Brighton & Hove Albion
+Lucas Perri,Leeds United,GK,28,1440,16,0,0,0.0,0.03,53.6,299,93,0,0,0,0,0,0,0,0,38,56.7,-2.52,2,0,0,3,10.0,1,25-26,Leeds United
+Jocelin Ta Bi,Sunderland,RW,21,39,1,0,0,0.0,0.04,100.0,2,0,0,0,2,1,1,0,0,4,0,0.0,0.0,0,0,0,4,2.5,0,25-26,Sunderland
+Lewis Miley,Newcastle United,RB,20,1493,23,1,4,1.34,2.11,89.8,754,21,15,3,12,6,29,20,34,89,0,0.0,0.0,0,0,1,6,25.0,0,25-26,Newcastle United
+James Hill,AFC Bournemouth,CB,24,2104,29,0,3,0.89,1.16,77.7,806,53,13,2,2,2,39,39,168,166,0,0.0,0.0,5,0,1,3,23.0,0,25-26,AFC Bournemouth
+Souza,Tottenham Hotspur,LB,20,144,4,0,0,0.02,0.04,92.6,25,0,3,0,0,0,0,2,4,2,0,0.0,0.0,1,0,0,3,12.0,0,25-26,Tottenham Hotspur
+Beto,Everton,ST,28,1565,37,9,1,8.83,0.22,62.0,129,1,12,1,14,0,15,1,43,133,0,0.0,0.0,3,0,0,4,18.0,0,25-26,Everton
+Harry Wilson,Fulham,RW,29,2691,36,10,7,5.87,4.78,81.2,631,37,39,8,18,32,29,15,48,89,0,0.0,0.0,7,0,0,4,25.0,0,25-26,Fulham
+Tawanda Chirewa,Wolverhampton Wanderers,LW,23,25,2,0,0,0.0,0.0,81.9,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0,0,0,1,0.45,0,25-26,Wolverhampton Wanderers
+Malo Gusto,Chelsea,RB,23,2267,34,2,3,1.55,2.99,86.8,1097,41,27,4,13,12,53,31,39,101,0,0.0,0.0,3,1,0,4,35.0,0,25-26,Chelsea
+Xavi Simons,Tottenham Hotspur,AM,23,1757,28,2,5,3.1,3.86,82.9,665,36,34,7,28,14,34,15,12,118,0,0.0,0.0,5,1,0,4,40.0,0,25-26,Tottenham Hotspur
+Manuel Ugarte,Manchester United,DM,25,881,22,0,0,0.71,0.2,85.1,427,13,3,0,7,0,46,20,20,79,0,0.0,0.0,1,0,0,3,25.0,0,25-26,Manchester United
+Nathaniel Clyne,Crystal Palace,RWB,35,596,10,0,1,0.48,0.68,79.9,147,3,3,2,4,2,16,5,26,23,0,0.0,0.0,1,0,1,3,0.3,0,25-26,Crystal Palace
+Vitaliy Mykolenko,Everton,LB,27,2960,33,0,1,0.3,2.46,79.8,948,53,22,1,10,20,51,30,145,139,0,0.0,0.0,6,0,0,3,25.0,0,25-26,Everton
+Ferdi Kadıoğlu,Brighton & Hove Albion,LB,27,3134,37,1,0,2.03,3.33,85.6,1170,44,21,2,12,23,57,26,81,136,0,0.0,0.0,6,0,0,2,35.0,0,25-26,Brighton & Hove Albion
+Adrien Truffert,AFC Bournemouth,LB,24,3380,38,1,5,1.37,2.98,83.5,1302,38,32,4,33,34,103,48,143,212,0,0.0,0.0,5,0,0,4,30.0,0,25-26,AFC Bournemouth
+Ben Winterburn,AFC Bournemouth,CM,22,6,1,0,0,0.0,0.0,81.9,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0,0,1,3,0.35,0,25-26,AFC Bournemouth
+Reiss Nelson,Brentford,LW,26,118,10,0,1,0.0,0.0,81.9,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0,0,1,1,8.0,0,25-26,Brentford
+Freddie Potts,West Ham United,DM,23,1167,22,0,1,0.21,1.07,83.6,445,27,8,2,2,6,29,17,31,65,0,0.0,0.0,1,0,1,4,10.0,0,25-26,West Ham United
+Joseph Gomez,Liverpool,CB,29,599,21,0,2,0.27,0.66,79.7,255,10,5,3,3,3,10,9,25,26,0,0.0,0.0,4,0,1,1,13.0,0,25-26,Liverpool
+Evann Guessand,Crystal Palace,ST,25,916,21,1,2,1.56,1.02,82.4,154,1,5,2,14,0,24,5,10,69,0,0.0,0.0,0,0,0,4,25.0,0,25-26,Crystal Palace
+Junai Byfield,Tottenham Hotspur,CB,17,1,1,0,0,0.0,0.0,81.9,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0,0,1,3,3.0,0,25-26,Tottenham Hotspur
+Rodrigo Bentancur,Tottenham Hotspur,DM,29,1892,26,1,1,0.71,0.83,85.8,873,19,10,1,20,1,56,35,48,115,0,0.0,0.0,7,0,0,3,20.0,0,25-26,Tottenham Hotspur
+Daniel Neil,Sunderland,DM,24,13,3,0,0,0.0,0.0,81.9,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0,0,1,3,4.5,0,25-26,Sunderland
+Sebastiaan Bornauw,Leeds United,CB,27,432,12,0,0,0.2,0.02,82.9,121,11,0,0,1,1,8,5,30,20,0,0.0,0.0,1,0,0,3,8.0,0,25-26,Leeds United
+Bruno Guimarães,Newcastle United,CM,28,2455,29,9,5,5.61,4.98,86.1,1250,81,45,7,18,21,62,15,36,168,0,0.0,0.0,6,0,0,4,70.0,0,25-26,Newcastle United

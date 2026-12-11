@@ -1,0 +1,19 @@
+# Зависимости проекта player-value-ml.
+# ВАЖНО: версии зафиксированы — числа таблиц кросс-валидации ПР3 (гл. 3.4
+# отчёта) воспроизводятся при scikit-learn 1.7.2 (разбиение GroupKFold).
+# Тестировалось на Python 3.13 (Windows), SQLite 3.49.1.
+numpy==2.5.4
+pandas==2.2.3
+scikit-learn==1.7.2
+catboost==1.2.8
+scipy==1.18.1
+matplotlib==3.9.2
+seaborn==0.13.2
+openpyxl==3.1.5
+joblib==1.6.0
+streamlit==1.68.0
+fastapi==0.128.0
+uvicorn==0.44.0
+pydantic==2.12.5
+httpx==0.28.1
+pytest==9.0.2
