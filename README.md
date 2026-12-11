@@ -56,13 +56,6 @@ player-value-ml/
    pytest tests/ -v                      # 5 автотестов
    ```
 
-## Ожидаемый результат (сверка с отчётом)
 
-| Шаг | Главное число |
-|---|---|
-| `run_pr3.py` | выбрана итоговая модель: MAE(log) = 0.404 ± 0.028 (кросс-валидация) |
-| `run_pr4.py` | на отложенном сезоне: MAE(log) = 0.451, R² = 0.688, MdAPE = 36.3 % |
-| `process_batch.py` | batch_01: MAE = 0.471, MdAPE = 38.2 %; batch_bad и batch_short — отклонены |
-| `retrain.py` | новая модель v2: MAE = 0.360 против v1 0.517, `replace: true` |
 
 
