@@ -30,6 +30,7 @@ player-value-ml/
 1. Открыть проект в PyCharm. В терминале активировать виртуальное окружение
    и установить библиотеки:
    ```
+   py -m venv .venv
    .venv\Scripts\Activate.ps1
    pip install -r requirements.txt
    ```
