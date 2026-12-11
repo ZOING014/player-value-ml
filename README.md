@@ -65,9 +65,4 @@ player-value-ml/
 | `process_batch.py` | batch_01: MAE = 0.471, MdAPE = 38.2 %; batch_bad и batch_short — отклонены |
 | `retrain.py` | новая модель v2: MAE = 0.360 против v1 0.517, `replace: true` |
 
-## Если что-то не работает
 
-- `ModuleNotFoundError: features` — запускать из корня проекта, а не из папки `src`;
-- числа кросс-валидации не совпадают — нужна версия `scikit-learn==1.7.2`
-  (от неё зависит разбиение блоков);
-- `models/current.json` не найден — сначала выполните `run_pr3.py`, затем остальные шаги.
