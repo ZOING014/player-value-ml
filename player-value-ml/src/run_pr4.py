@@ -1,15 +1,4 @@
-# -*- coding: utf-8 -*-
-"""ПР4: оценка качества, интерпретируемость и валидация итоговой модели.
 
-Протокол (методичка ПР4 + решения ПР1-ПР3):
-- итоговая модель ПР3 -- M9 CatBoost (models/model_v1.joblib, v1);
-- отложенная выборка -- сезон 25/26 (537 игроков), 4 порции как в ПР2
-  (shuffle random_state=42, np.array_split(4): 135/134/134/134);
-- пороги приемки зафиксированы ДО расчетов на тесте (см. ПРОТОКОЛ ниже);
-- бутстреп 1000 повторений (seed 42); перестановочная важность, PDP,
-  локальные объяснения (SHAP, встроен в CatBoost), устойчивость к шуму
-  и пропускам; проверки качества Д1-Д7; PSI и KPI по порциям; паспорт.
-"""
 import hashlib
 import json
 import os
@@ -55,16 +44,16 @@ plt.rcParams.update({
 })
 BLUE, ORANGE, GRAY, RED, GREEN = "#4C72B0", "#DD8452", "#9A9A9A", "#C44E52", "#55A868"
 
-# ================================================================== ПРОТОКОЛ
-# Пороги приемки фиксируются до расчетов на тесте (методичка, п. 4.2.1).
-TH = {  # (метрика, условие) — до обращения к тестовой выборке
-    "mae_log": 0.50,      # MAE(log) на 25/26 не выше 0.50 (CV 0.404 + запас)
-    "mdape": 40.0,        # MdAPE на 25/26 не выше 40 % (CV 33.2 + запас)
-    "r2": 0.60,           # R^2(log) не ниже 0.60 (CV 0.753, запас на новые клубы)
-    "in05": 60.0,         # доля прогнозов в ±0.5 log не ниже 60 % (CV 70.5 %)
-    "edge_b1": 0.10,      # превосходство над правилом B1 по MAE(log) не меньше 0.10
-    "mdape_portion": 45.0,   # MdAPE отдельной порции не выше 45 %
-    "psi_portion": 0.25,     # PSI важнейших признаков порции не выше 0.25
+
+
+TH = {
+    "mae_log": 0.50,
+    "mdape": 40.0,
+    "r2": 0.60,
+    "in05": 60.0,
+    "edge_b1": 0.10,
+    "mdape_portion": 45.0,
+    "psi_portion": 0.25,
 }
 print("=" * 78)
 print("ПРОТОКОЛ ОЦЕНКИ (зафиксирован до расчётов на тесте)")
@@ -75,7 +64,7 @@ print("  интерпретируемость: глобальная (разра�
 print("  тревожно: доминирование одного признака; знак эффекта против предметной области")
 print("=" * 78)
 
-# ================================================================== данные
+
 raw_tr = load_season(SRC, "24-25")
 df_tr = clean(raw_tr)
 df_tr["log_value"] = np.log1p(df_tr["market_value_mln"])
@@ -90,7 +79,7 @@ X_h = df_h.drop(columns=["market_value_mln", "log_value", "season"])
 print(f"\ntrain 24-25: {len(X_tr)} игроков | holdout 25-26: {len(X_h)} игроков, "
       f"медиана {df_h.market_value_mln.median():.0f} млн €")
 
-# порции ПР2: shuffle seed 42 -> 4 части (состав совпадает с артефактами ПР2)
+
 hold_sh = df_h.sample(frac=1, random_state=RS).reset_index(drop=True)
 batches = np.array_split(hold_sh, 4)
 batch_frames = []
@@ -100,19 +89,18 @@ for i, b in enumerate(batches, 1):
     batch_frames.append(b2)
 print("порции 25-26 (как в ПР2):", [len(b) for b in batch_frames])
 
-# перекрытие игроков между сезонами (ограничение протокола, честно фиксируем)
+
 overlap = len(set(df_tr["player"]) & set(df_h["player"]))
 print(f"игроков в обоих сезонах: {overlap} из {len(df_h)} ({overlap / len(df_h) * 100:.0f} %)")
 
-# ================================================================== модель
+
 model = joblib.load(f"{ROOT}/models/model_v1.joblib")
-pre = PreSteps(model)                        # features -> tier -> select
-cat = model.steps[-1][1]                   # CatBoostFix (M9)
-X_pre = pre.transform(X_h)                 # 25 признаков плана ПР2
+pre = PreSteps(model)
+cat = model.steps[-1][1]
+X_pre = pre.transform(X_h)
 X_pre_tr = pre.transform(X_tr)
 
-# CatBoost как в ПР3; CatBoostFix — из общего модуля features (портабельность
-# joblib-файлов между скриптами: pickle ссылается на features.CatBoostFix)
+
 
 def cb(params=None):
     base = dict(cat_features=CAT_FULL, random_seed=RS, verbose=0,
@@ -121,7 +109,7 @@ def cb(params=None):
         base.update(params)
     return CatBoostFix(**base)
 
-# базовые и альтернативные модели (обучение ТОЛЬКО на 24-25)
+
 models = {
     "B0": ("Константа: медиана", make_pipeline(DummyRegressor(strategy="median"))),
     "B1": ("Правило: клуб x позиция x пик возраста", make_rule_pipeline()),
@@ -131,8 +119,7 @@ models = {
     "M8": ("CatBoost (умолчания)", make_cat_pipeline(cb())),
 }
 
-# кандидат A2 (ПР3, абляция): CatBoost на «сырых» столбцах, клуб как категория.
-# Обучается ТОЛЬКО на 24-25 (теневой режим запускается в ПР5 на порциях).
+
 from features import CAT_RAW, NUM_RAW
 A2_PARAMS = dict(depth=4, learning_rate=0.1, iterations=300, l2_leaf_reg=4)
 a2_est = make_cat_pipeline(cb(dict(cat_features=CAT_RAW, **A2_PARAMS)),
@@ -144,7 +131,7 @@ for tag, (desc, est) in models.items():
     est.fit(X_tr, y_tr)
     preds[tag] = est.predict(X_h)
 
-# ================================================================== метрики
+
 def metrics_row(tag, desc, y_true_log, y_pred_log):
     yt = np.expm1(y_true_log)
     yp = np.expm1(y_pred_log)
@@ -173,7 +160,7 @@ print(hold_metrics.to_string(index=False,
                   "r2": "{:.3f}".format, "mdape": "{:.1f}".format,
                   "mae_mln": "{:.2f}".format, "in05": "{:.1f}".format}))
 
-# ------------------------------------------------------------ бутстреп
+
 rng = np.random.default_rng(RS)
 B = 1000
 n = len(y_h)
@@ -212,13 +199,13 @@ for pair in (("M9", "A2"), ("M9", "M8"), ("M9", "M1"), ("M9", "B1")):
     print(f"  {t1}-{t2}: MAE(log) [{lo:+.3f}; {hi:+.3f}], MdAPE [{lo2:+.1f}; {hi2:+.1f}] -> {ok}")
 
 m9 = hold_metrics.set_index("tag").loc["M9"]
-cv_mae, cv_std = 0.404, 0.028   # CV ПР3 (M9 после подбора, sklearn 1.7.2, seed 42)
+cv_mae, cv_std = 0.404, 0.028
 a, b = ci["M9"]["mae_log"]
 inside = a <= cv_mae <= b
 print(f"\nCV-оценка ПР3 {cv_mae:.3f}±{cv_std:.3f} vs тест {m9.mae_log:.3f} "
       f"[{a:.3f}; {b:.3f}]: {'внутри ДИ -- переобучения нет' if inside else 'ВНЕ ДИ!'}")
 
-# ================================================================== витрина
+
 vit = df_h[["player", "club", "position", "Age", "market_value_mln"]].copy()
 vit["pred_mln"] = np.round(np.expm1(preds["M9"]), 2)
 vit["resid_log"] = np.round(y_h - preds["M9"], 4)
@@ -226,7 +213,7 @@ vit["model_version"] = VERSION
 vit["date"] = TODAY
 vit.to_csv(f"{ROOT}/reports/predictions_25_26.csv", index=False)
 
-# ================================================================== диагностика
+
 fig, ax = plt.subplots(figsize=(6.4, 5.6), constrained_layout=True)
 lo, hi = np.expm1(y_h).min(), np.expm1(y_h).max()
 ax.plot([lo, hi], [lo, hi], ls="--", color=GRAY, lw=1)
@@ -251,10 +238,10 @@ fig.savefig(f"{FIG}/pr4_02_residuals.png", dpi=200, facecolor="white")
 plt.close(fig)
 print("рисунок pr4_02 сохранён")
 
-# ------------------------------------------------------------- срезы
-NEW_CLUBS = {"Burnley", "Leeds United", "Sunderland"}   # новички лиги 25/26
+
+NEW_CLUBS = {"Burnley", "Leeds United", "Sunderland"}
 club_main = df_h["club"].astype(str).str.split("/").str[0].str.strip()
-X_ext = X_pre.copy()   # расширенная матрица ТОЛЬКО для срезов (не для модели)
+X_ext = X_pre.copy()
 X_ext["новые клубы"] = np.where(club_main.isin(NEW_CLUBS).to_numpy(), "новые", "известные")
 X_ext["известен модели"] = np.where(
     df_h["player"].isin(set(df_tr["player"])).to_numpy(), "играл в 24-25", "новый игрок")
@@ -300,7 +287,7 @@ fig.savefig(f"{FIG}/pr4_03_slices.png", dpi=200, facecolor="white")
 plt.close(fig)
 print("рисунок pr4_03 сохранён")
 
-# топы ошибок
+
 top_under = (vit.nlargest(5, "resid_log")
              [["player", "club", "position", "market_value_mln", "pred_mln", "resid_log"]])
 top_over = (vit.nsmallest(5, "resid_log")
@@ -308,7 +295,7 @@ top_over = (vit.nsmallest(5, "resid_log")
 print("\nТоп-5 недооценённых (рынок выше прогноза):\n", top_under.to_string(index=False))
 print("\nТоп-5 переоценённых (рынок ниже прогноза):\n", top_over.to_string(index=False))
 
-# диагностическая проверка «неизвестный клуб -> bottom» (не используется для выбора)
+
 Xb_pre = pre.transform(X_h.copy())
 Xb_pre["club_tier"] = np.where(club_main.isin(NEW_CLUBS).to_numpy(), "bottom",
                                Xb_pre["club_tier"])
@@ -320,12 +307,12 @@ print("  MAE(log) на 80 игроках новичков: %.3f -> %.3f; по в
     np.abs(y_h[new_mask] - p_bottom[new_mask]).mean(),
     np.abs(y_h - preds["M9"]).mean(), np.abs(y_h - p_bottom).mean()))
 
-# остатки: симметрия и связь с уровнем стоимости (сжатие к среднему)
+
 print("\nостатки: медиана %+.3f; корреляция остатка с log(факт): %.2f "
       "(положительная — дешёвых завышает, дорогих занижает)" % (
           float(np.median(resid)), float(np.corrcoef(resid, y_h)[0, 1])))
 
-# ================================================================== интерпретация
+
 pi = permutation_importance(cat, X_pre, y_h, scoring="neg_mean_absolute_error",
                             n_repeats=20, random_state=RS)
 imp = (pd.DataFrame({"feature": X_pre.columns, "d_mae": pi.importances_mean,
@@ -345,7 +332,7 @@ fig.savefig(f"{FIG}/pr4_04_perm_importance.png", dpi=200, facecolor="white")
 plt.close(fig)
 print("рисунок pr4_04 сохранён")
 
-# PDP (ручной): сетка квантилей, средний прогноз
+
 pdp_feats = ["Age", "xg_xa_productivity", "minutes_capped"]
 pdp_curves = {}
 for f in pdp_feats:
@@ -379,9 +366,10 @@ fig.savefig(f"{FIG}/pr4_05_pdp.png", dpi=200, facecolor="white")
 plt.close(fig)
 print("рисунок pr4_05 сохранён")
 
-# ------------------------------------------------------------- SHAP-локальные
+
 shap_vals = cat.get_feature_importance(Pool(X_pre, cat_features=CAT_FULL),
-                                        type="ShapValues")   # (n, 25+1)
+                                        type="ShapValues")
+
 mean_abs = np.abs(shap_vals[:, :-1]).mean(axis=0)
 shap_rank = (pd.DataFrame({"feature": X_pre.columns, "mean_abs_shap": mean_abs})
              .sort_values("mean_abs_shap", ascending=False).reset_index(drop=True))
@@ -392,7 +380,7 @@ i_acc = int(np.argmin(np.abs(resid)))
 i_err = int(np.argmax(np.abs(resid)))
 print("\nлокальные объяснения (SHAP, CatBoost):")
 shap_tbl = []
-# три характерных кейса из отчёта (гл. 4.1): верный прогноз, завышение, занижение
+
 named_cases = [("верный прогноз (Холл)", "Lewis Hall"),
                ("завышение (Канво)", "Jaydee Canvot"),
                ("занижение (Нварери)", "Ethan Nwaneri")]
@@ -418,21 +406,21 @@ for case, i in cases:
                       "top3": "; ".join(parts)})
 pd.DataFrame(shap_tbl).to_csv(f"{ROOT}/reports/shap_cases.csv", index=False)
 
-# ================================================================== устойчивость
+
 GAME_STATS = [c for c in X_h.columns
               if c not in ("player", "club", "club_main", "position",
                            "Age", "contract_years_left", "is_english", "is_gk")]
 
 def perturb(kind, seed):
-    """Одно возмущение тестовой выборки; возвращает MAE(log)."""
+
     r = np.random.default_rng(seed)
     Xp = X_h.copy()
-    if kind == "noise10":            # шум 10 % в игровых показателях
+    if kind == "noise10":
         for c in GAME_STATS:
             Xp[c] = Xp[c] * (1 + 0.10 * r.standard_normal(len(Xp)))
-    elif kind == "age±1":           # возраст ±1 год
+    elif kind == "age±1":
         Xp["Age"] = Xp["Age"] + r.choice([-1, 1], size=len(Xp))
-    else:                            # 20 % пропусков в одном признаке
+    else:
         col = {"miss_contract": "contract_years_left",
                "miss_minutes": "min", "miss_age": "Age"}[kind]
         m = r.random(len(Xp)) < 0.20
@@ -454,26 +442,24 @@ mae_noise = stability["шум 10 % в статистиках игры"][0]
 mm = {"mae_log": stability["20 % пропусков: возраст"][0],
       "mdape": float("nan")}
 
-# ================================================================== качество Д1-Д7 (+Q8)
-# Единый модуль проверок src/quality.py: используется и здесь, и сценарием ПР5.
-# Фиксы по итогам проверки на новых данных (отчёт, гл. 4.1): список клубов Д6
-# привязан к сезону (новички лиги 25/26 не считаются нарушением), Q8 — размер порции.
+
+
 from quality import (NEW_CLUBS_2526, check_quality as _cq,
                      exclude_violations as _ev, season_clubs)
 
-CLUBS_SEASON = season_clubs(SRC, "25-26")     # 20 клубов сезона 2025/26
+CLUBS_SEASON = season_clubs(SRC, "25-26")
 print(f"клубы сезона 25/26 для Д6: {len(CLUBS_SEASON)} "
       f"(новички лиги: {sorted(NEW_CLUBS_2526)})")
 
-# испорченный файл: 12 строк batch_01 с посаженными нарушениями
+
 bad = batch_frames[0].head(12).copy()
-bad.loc[bad.index[0], "player"] = bad.loc[bad.index[1], "player"]      # Д1 дубль
-bad.loc[bad.index[1], "Age"] = 50                                     # Д2
-bad.loc[bad.index[2], "market_value_mln"] = 0                         # Д3
-bad.loc[bad.index[3], "mp"] = 40                                     # Д4
-bad.loc[bad.index[4], "position"] = "XY"                             # Д5
-bad.loc[bad.index[5], "club"] = "Real Madrid"                        # Д6
-bad.loc[bad.index[6], "crdy"] = 25                                   # Д7
+bad.loc[bad.index[0], "player"] = bad.loc[bad.index[1], "player"]
+bad.loc[bad.index[1], "Age"] = 50
+bad.loc[bad.index[2], "market_value_mln"] = 0
+bad.loc[bad.index[3], "mp"] = 40
+bad.loc[bad.index[4], "position"] = "XY"
+bad.loc[bad.index[5], "club"] = "Real Madrid"
+bad.loc[bad.index[6], "crdy"] = 25
 bad_report = _cq(bad, clubs=CLUBS_SEASON)
 print("\nиспорченный файл (12 строк, нарушения посажены):")
 for k, v in bad_report["checks"].items():
@@ -497,23 +483,21 @@ json.dump({"corrupted": bad_report, "portions": quality},
           open(f"{ROOT}/reports/quality_report.json", "w", encoding="utf-8"),
           indent=1, ensure_ascii=False)
 
-# ================================================================== порции: PSI + KPI
-# PSI считает модуль src/monitor.py (тот же, что в сценарии ПР5): бины —
-# квантили обучения; «минуты» — сырой столбец min, как в правилах мониторинга.
+
 from monitor import psi_features, psi_numeric
 from features import add_features as _af
 
-tr_feats = _af(df_tr)          # обучающая таблица с производными признаками
+tr_feats = _af(df_tr)
 psi_keys = ["psi_Age", "psi_xg_xa_productivity", "psi_min", "psi_age_group"]
 psi_rows, kpi_rows = [], []
 
-# PSI всего сезона 25/26 относительно обучения (контекст для порций)
+
 print("\nPSI сезон 25/26 целиком (537) относительно 24-25:")
 all_psi = psi_features(tr_feats, _af(df_h))
 for k in psi_keys:
     print(f"  {k[4:]}: {all_psi[k]:.3f}")
 print(f"  log_value (целевая): {psi_numeric(y_tr, y_h):.3f}")
-# шум PSI на малой порции: 300 выборок по 134 записи из самой обучающей
+
 _rng = np.random.default_rng(RS)
 _noise = [psi_numeric(tr_feats["Age"].to_numpy(float),
                       tr_feats["Age"].to_numpy(float)[_rng.choice(len(tr_feats), 134,
@@ -578,7 +562,7 @@ fig.savefig(f"{FIG}/pr4_06_portions_psi.png", dpi=200, facecolor="white")
 plt.close(fig)
 print("рисунок pr4_06 сохранён")
 
-# ================================================================== паспорт
+
 checks = {
     "MAE(log) <= 0.50": m9.mae_log <= TH["mae_log"],
     "MdAPE <= 40 %": m9.mdape <= TH["mdape"],
@@ -663,10 +647,7 @@ json.dump(card, open(f"{ROOT}/reports/model_card.json", "w", encoding="utf-8"),
           indent=1, ensure_ascii=False)
 print("\nРЕШЕНИЕ:", card["решение"])
 
-# ====================================================== принятие в систему
-# v1 становится действующей моделью: указатель models/current.json.
-# Кандидат A2 сохраняется рядом — теневой режим (гл. 4.5): его метрики по
-# порциям считает process_batch, решение о замене — retrain.py.
+
 if quality_ok:
     joblib.dump(a2_est, f"{ROOT}/models/candidate_a2.joblib")
     with open(f"{ROOT}/models/current.json", "w", encoding="utf-8") as f:

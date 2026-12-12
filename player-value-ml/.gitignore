@@ -1,4 +1,6 @@
 # виртуальное окружение и кэши
+.idea/
+.venv/
 venv/
 .venv/
 __pycache__/

@@ -1,14 +1,3 @@
-# -*- coding: utf-8 -*-
-"""Сценарий обновления: обработка новой порции одной командой (листинг 2 отчёта).
-
-    python src/process_batch.py data/incoming/batch_01.csv
-
-Цепочка: загрузка -> проверки Д1–Д7 + Q8 -> очистка -> признаки и прогноз
-действующей модели -> три причины SHAP (F-04) -> теневая обработка кандидатом
-A2 -> сохранение в хранилище -> показатели K1–K5 и PSI -> запись в журнал ->
-предупреждения мониторинга. Идемпотентно: повторный запуск той же порции
-перезаписывает результаты, дубликатов нет (N-03, N-04).
-"""
 import json
 import sys
 import time
@@ -26,18 +15,15 @@ import quality
 import storage
 
 ROOT = F.ROOT
-SEASON_CLUBS = quality.season_clubs(F.SRC, "25-26")   # 20 клубов сезона 2025/26
+SEASON_CLUBS = quality.season_clubs(F.SRC, "25-26")
 
 
-# ---------------------------------------------------------------- модели
 def load_models():
-    """Действующая модель (по указателю models/current.json) + кандидат A2."""
     cur = json.loads((ROOT / "models" / "current.json").read_text(encoding="utf-8"))
     version = cur["version"]
     model = joblib.load(ROOT / "models" / f"model_{version}.joblib")
     cand_path = ROOT / "models" / "candidate_a2.joblib"
     if not cand_path.exists():
-        # кандидат ещё не сохранён ПР4 — обучаем здесь же (24-25, те же параметры)
         tr = F.clean(F.load_season(F.SRC, "24-25"))
         y = np.log1p(tr.market_value_mln.to_numpy())
         cand = F.make_cat_pipeline(
@@ -52,7 +38,6 @@ def load_models():
     return model, version, cand
 
 
-# ---------------------------------------------------------------- показатели
 def compute_metrics(out, y_true_log, pred_log, cand_log, new_mask):
     """K1–K3, качество и теневые метрики кандидата для одной порции."""
     yt = np.expm1(y_true_log)
@@ -87,7 +72,7 @@ def process_batch(path):
     batch = Path(path).stem
     raw = pd.read_csv(path)
 
-    report = quality.check_quality(raw, clubs=SEASON_CLUBS)   # Д1–Д7 + Q8
+    report = quality.check_quality(raw, clubs=SEASON_CLUBS)
     if not report["ok"]:
         seconds = time.perf_counter() - t0
         storage.log_run(con, batch, "rejected", len(raw), seconds, "-",
@@ -101,12 +86,12 @@ def process_batch(path):
                 "seconds": round(seconds, 2)}
 
     clean_df, ndrop = quality.exclude_violations(raw)
-    df = F.build_frame(clean_df)                     # признаки + log_value
+    df = F.build_frame(clean_df)
     model, version, cand = load_models()
 
     pred_log = model.predict(F.raw_X(df))
-    reasons, _ = F.shap_top3(model, df)              # три причины (F-04)
-    cand_log = cand.predict(F.raw_X(df))             # теневой режим (ПР4)
+    reasons, _ = F.shap_top3(model, df)
+    cand_log = cand.predict(F.raw_X(df))
 
     out = df[["player", "club", "position", "market_value_mln"]].copy()
     out["pred_log"] = pred_log
@@ -130,7 +115,6 @@ def process_batch(path):
     storage.log_run(con, batch, "ok", len(df), seconds, version)
     con.commit()
 
-    # предупреждения и сигналы мониторинга (дельты — к предыдущей порции)
     batches_done = [b for (b,) in con.execute(
         "SELECT batch FROM metrics_history GROUP BY batch ORDER BY MIN(rowid)")]
     prev = (storage.last_metrics(con, batches_done[-2])

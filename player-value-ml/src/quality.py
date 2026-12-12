@@ -1,30 +1,17 @@
-# -*- coding: utf-8 -*-
-"""Проверки качества данных Д1–Д7 + Q8 (план ПР2, таблица 1.3 отчёта).
-
-Реакции при нарушениях (ПР2):
-- блокирующая  — порция не обрабатывается вообще (Д1, Д3, Q8);
-- исключающая  — затронутые записи исключаются, остальные обрабатываются (Д2, Д4, Д5, Д7);
-- предупреждающая — порция обрабатывается, предупреждение выводится на панель (Д6).
-
-Список клубов Д6 параметризован по сезону (фикс по итогам ПР4): клубы,
-новые для модели (Burnley, Leeds, Sunderland в 25/26), проходят проверку,
-если входят в список клубов сезона; мониторинг «новых клубов» ведётся
-отдельно на уровне модели (monitor.py).
-"""
 import numpy as np
 import pandas as pd
 
 POSITIONS = {"GK", "CB", "LB", "RB", "DM", "CM", "AM", "LW", "RW",
-             "ST", "LWB", "RWB", "LM", "RM"}          # 14 позиций АПЛ
-NEW_CLUBS_2526 = {"Burnley", "Leeds United", "Sunderland"}  # новички лиги 25/26
-MIN_ROWS = 100                                         # Q8: минимальный размер порции
+             "ST", "LWB", "RWB", "LM", "RM"}
+NEW_CLUBS_2526 = {"Burnley", "Leeds United", "Sunderland"}
+MIN_ROWS = 100
 
-# блокирующие / исключающие / предупреждающие
+
 BLOCKING = {"Д1", "Д3", "Q8"}
 
 
 def season_clubs(src, sheet="25-26"):
-    """Список клубов сезона — параметр проверки Д6."""
+
     df = pd.read_excel(src, sheet_name=sheet)
     return sorted(df["club"].astype(str).str.split("/").str[0].str.strip().unique())
 
@@ -34,7 +21,7 @@ def _club_main(df):
 
 
 def check_quality(df, clubs=None, labeled=True, min_rows=MIN_ROWS):
-    """Отчёт о качестве порции. clubs — список клубов сезона (None = без списка)."""
+
     df = df.copy()
     if "player" not in df.columns:
         raise ValueError("в порции нет столбца player")
@@ -71,7 +58,7 @@ def check_quality(df, clubs=None, labeled=True, min_rows=MIN_ROWS):
 
 
 def failed(report):
-    """Перечень нарушенных проверок — в журнал запусков (для статуса rejected)."""
+
     out = []
     for k, v in report["checks"].items():
         if v["violations"]:
@@ -81,7 +68,7 @@ def failed(report):
 
 
 def exclude_violations(df, clubs=None):
-    """Исключение записей по Д2/Д4/Д5/Д7 (столбец y остаётся, если есть)."""
+
     df = df.copy()
     age = df["Age"].astype(float)
     mp, mn = df["mp"].astype(float), df["min"].astype(float)

@@ -1,11 +1,4 @@
-# -*- coding: utf-8 -*-
-"""Панель ключевых показателей — Streamlit (листинг 3 отчёта).
 
-    streamlit run app/dashboard.py     # из корня репозитория, порт 8501
-
-Читает ТОЛЬКО хранилище data/player_value.db и указатель models/current.json,
-поэтому после обработки новой порции значения обновляются без изменения кода.
-"""
 import json
 import sys
 from pathlib import Path
@@ -15,15 +8,15 @@ import streamlit as st
 
 _ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(_ROOT / "src"))
-import monitor      # noqa: E402
-import storage      # noqa: E402
+import monitor
+import storage
 
 st.set_page_config(page_title="Оценка стоимости футболистов АПЛ",
                    layout="wide", page_icon="⚽")
 
 st.title("Система оценки рыночной стоимости футболистов АПЛ")
 
-# ----------------------------------------------------------- версия модели
+
 try:
     cur = json.loads((_ROOT / "models" / "current.json").read_text(encoding="utf-8"))
     version = cur["version"]
@@ -49,7 +42,7 @@ if hist.empty:
 wide = hist.pivot(index="batch", columns="metric", values="value")
 cur_m, prev_m = wide.iloc[-1], (wide.iloc[-2] if len(wide) > 1 else None)
 
-# ----------------------------------------------------------- карточки KPI
+
 c = st.columns(4)
 
 
@@ -71,7 +64,7 @@ c[2].metric("Медианная оценка", f"{cur_m['median_pred_mln']:.1f} 
 c[3].metric("Записей в порции", f"{int(cur_m['n'])}",
             _delta("n", "{:+.0f}"))
 
-# ----------------------------------------------------------- предупреждения
+
 prev_dict = prev_m.to_dict() if prev_m is not None else None
 warns = monitor.check_thresholds(cur_m.to_dict(), prev_dict)
 st.subheader("Предупреждения мониторинга")
@@ -82,12 +75,12 @@ else:
     for w in warns:
         (st.error if w.startswith("СИГНАЛ") else st.warning)(w)
 
-# ----------------------------------------------------------- динамика качества
+
 st.subheader("Динамика качества: действующая модель и кандидат (теневой режим)")
 st.line_chart(wide[["mae_log", "cand_mae_log"]].rename(
     columns={"mae_log": "действующая", "cand_mae_log": "кандидат (A2)"}))
 
-# ----------------------------------------------------------- PSI
+
 st.subheader("Дрейф важнейших признаков (PSI относительно обучения)")
 psi_cols = ["psi_Age", "psi_xg_xa_productivity", "psi_min"]
 psi_df = wide[psi_cols].rename(columns={"psi_Age": "возраст",
@@ -96,7 +89,7 @@ psi_df = wide[psi_cols].rename(columns={"psi_Age": "возраст",
 st.bar_chart(psi_df)
 st.caption("зона предупреждения 0.10–0.25; сигнал переобучения — выше 0.25")
 
-# ----------------------------------------------------------- топ недооценённых
+
 st.subheader("Топ-10 недооценённых игроков (прогноз модели выше рынка)")
 if not preds.empty and "y_true_mln" in preds.columns:
     top = preds.copy()
@@ -113,7 +106,7 @@ if not preds.empty and "y_true_mln" in preds.columns:
     st.caption("главная причина оценки — SHAP; строки игроков новых клубов "
                "помечаются для ручной проверки скаутом (ограничение паспорта)")
 
-# ----------------------------------------------------------- журнал
+
 st.subheader("Журнал запусков")
 st.dataframe(runs.rename(columns={
     "run_id": "№", "batch": "порция", "started_at": "время", "status": "статус",

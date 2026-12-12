@@ -1,17 +1,3 @@
-# -*- coding: utf-8 -*-
-"""Мониторинг модели: PSI признаков и проверка порогов (правила гл. 3.2 отчёта).
-
-PSI считается по трём важнейшим признакам итоговой модели (перестановочная
-важность на 25/26: возраст, тип клуба, xG + xA; из числовых к ним примыкают
-минуты) плюс возрастная группа. Бины числовых признаков — квантили обучающей
-выборки (10 бинов), крайние бины открыты.
-
-Пороги (паспорт модели + таблица правил мониторинга):
-- предупреждение: PSI в зоне 0.10–0.25; MdAPE > 40 % (порог приёмки K1);
-  рост доли переоценённых (K2) более чем на 5 п. п. к предыдущей порции;
-- сигнал (повод для переобучения): MAE(log) порции > 0.55; модуль смещения
-  > 0.20; PSI > 0.25; появление клубов, не известных модели.
-"""
 import numpy as np
 import pandas as pd
 
@@ -24,7 +10,6 @@ K2_JUMP = 5.0
 
 
 def psi_numeric(train_col, port_col, bins=PSI_BINS):
-    """PSI числового признака: бины по квантилям обучающей выборки."""
     a = np.asarray(train_col, dtype=float)
     b = np.asarray(port_col, dtype=float)
     qs = np.unique(np.quantile(a, np.linspace(0, 1, bins + 1)))
@@ -36,7 +21,6 @@ def psi_numeric(train_col, port_col, bins=PSI_BINS):
 
 
 def psi_categorical(train_col, port_col):
-    """PSI категориального признака: доли уровней."""
     a = pd.Series(list(train_col)).astype(str)
     b = pd.Series(list(port_col)).astype(str)
     levels = sorted(set(a) | set(b))
@@ -47,11 +31,6 @@ def psi_categorical(train_col, port_col):
 
 
 def psi_features(train_frame, batch_frame):
-    """PSI важнейших признаков порции относительно обучения.
-
-    Оба аргумента — таблицы с производными признаками (features.add_features):
-    колонки Age, xg_xa_productivity, min, age_group.
-    """
     return {
         "psi_Age": psi_numeric(train_frame["Age"], batch_frame["Age"]),
         "psi_xg_xa_productivity": psi_numeric(train_frame["xg_xa_productivity"],
@@ -63,13 +42,7 @@ def psi_features(train_frame, batch_frame):
 
 
 def check_thresholds(cur, prev=None):
-    """Предупреждения и сигналы мониторинга для текущей порции.
 
-    cur  — словарь показателей порции (mae_log, mdape_pct, bias_log, psi_*,
-           k2_overvalued_pct, new_clubs_n, ...);
-    prev — то же для предыдущей порции или None (дельты не считаются).
-    Возвращает список строк-предупреждений (с пометкой «СИГНАЛ»).
-    """
     out = []
     if "mdape_pct" in cur and cur["mdape_pct"] > MDAPE_ACCEPT:
         out.append(f"MdAPE {cur['mdape_pct']:.1f} % выше порога приёмки "

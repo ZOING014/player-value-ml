@@ -1,13 +1,3 @@
-# -*- coding: utf-8 -*-
-"""Разведочный анализ (гл. 2 отчёта): рисунки 2.1–2.9 и контрольные числа.
-
-    python src/eda.py
-
-Все числа главы 2 отчёта (асимметрия 2.44 -> -0.44, пик возраста 26.52,
-r(xg+xa) = 0.511, медианы англичан/иностранцев 10 против 18 млн €, K²
-Д'Агостино 26.55, базовая линейная модель на 25/26 и др.) печатаются в
-консоль и сохраняются в reports/eda_numbers.json.
-"""
 import json
 import sys
 from pathlib import Path
@@ -49,7 +39,7 @@ for df in (df24, df25):
     df["pos_main"] = df["position"].apply(F.primary_pos)
 train, future = df24, df25
 
-# ── рис. 2.1: распределение целевой ──────────────────────────────
+# распределение целевой
 fig, ax = plt.subplots(1, 2, figsize=(11, 4))
 ax[0].hist(train["market_value_mln"], bins=60, color=C_MAIN)
 med = train["market_value_mln"].median()
@@ -63,7 +53,7 @@ ax[1].set_xlabel("log(1 + стоимость)"); ax[1].set_ylabel("Игроко�
 fig.tight_layout()
 save(fig, "fig_2_1_target_dist")
 
-# ── рис. 2.2: QQ-plot ──────────────────────────────────────────────
+# QQ-plot
 stat, p = sps.normaltest(train["log_value"])
 fig, ax = plt.subplots(figsize=(6, 4.5))
 sps.probplot(train["log_value"], dist="norm", plot=ax)
@@ -78,7 +68,7 @@ ax.text(0.03, 0.95, f"D'Agostino K² = {stat:.2f}\np ≈ 1.7·10$^{{-6}}$",
 fig.tight_layout()
 save(fig, "fig_2_2_qq")
 
-# ── рис. 2.3: стоимость по позициям ───────────────────────────────
+# стоимость по позициям
 order = ["GK", "DF", "MF", "FW"]
 fig, ax = plt.subplots(figsize=(8, 4))
 bp = ax.boxplot([train.loc[train["pos_main"] == p_, "log_value"] for p_ in order],
@@ -95,7 +85,7 @@ ax.set_xlabel("Позиция"); ax.set_ylabel("log(1 + стоимость), м�
 fig.tight_layout()
 save(fig, "fig_2_3_position")
 
-# ── рис. 2.4: медианная стоимость по клубам ──────────────────────
+# медианная стоимость по клубам
 club_main = train["club"].astype(str).str.split("/").str[0].str.strip()
 med_by_club = (train.groupby(club_main)["market_value_mln"].median()
                .dropna().sort_values(ascending=False))
@@ -111,7 +101,7 @@ ax.set_xlim(0, med_by_club.max() * 1.12)
 fig.tight_layout()
 save(fig, "fig_2_4_clubs")
 
-# ── рис. 2.5: возраст vs стоимость ────────────────────────────────
+# возраст vs стоимость
 x = train["Age"].values.astype(float)
 y = train["log_value"].values.astype(float)
 coef = np.polyfit(x, y, 2)
@@ -129,7 +119,7 @@ ax.legend(loc="lower left", frameon=False)
 fig.tight_layout()
 save(fig, "fig_2_5_age")
 
-# ── рис. 2.6: корреляционная матрица ─────────────────────────────
+# корреляционная матрица
 cols = ["Age", "mp", "min", "gls", "ast", "xg", "xA", "chances_created",
         "dribbles_attempted", "duels_won", "crdy", "contract_years_left", "log_value"]
 corr = train[cols].corr(numeric_only=True)
@@ -145,7 +135,7 @@ ax.set_title("Корреляционная матрица ключевых пр�
 fig.tight_layout()
 save(fig, "fig_2_6_corr")
 
-# ── рис. 2.7: xG/xA vs стоимость ─────────────────────────────────
+# xG/xA vs стоимость
 sub = train[(train["pos_main"] != "GK") & (train["min"] > 200)]
 fig, ax = plt.subplots(1, 2, figsize=(11, 4.3))
 r_xg = r_xa = None
@@ -161,7 +151,7 @@ ax[1].set_title(f"xA и стоимость: r = {r_xa:+.2f}")
 fig.tight_layout()
 save(fig, "fig_2_7_xg_xa")
 
-# ── рис. 2.8: бейзлайн «прогноз vs факт» (24/25 -> 25/26) ────────
+# бейзлайн «прогноз vs факт»
 feats = ["Age", "min", "gls", "ast", "xg", "xA", "chances_created",
          "big_chances_created", "tackles", "interceptions",
          "pass_accuracy", "contract_years_left"]
@@ -182,7 +172,7 @@ ax.legend(frameon=False, loc="upper left")
 fig.tight_layout()
 save(fig, "fig_2_8_forecast")
 
-# ── рис. 2.9: топ недооценённых / переоценённых ──────────────────
+# топ недооценённых / переоценённых
 of = fu[(fu["pos_main"] != "GK")].copy()
 of["resid"] = of["log_value"] - of["pred_log"]
 eps = 0.1
@@ -215,7 +205,7 @@ bars(ax[1], over, C_ACC, "Топ-10 «переоценённых» модель�
 fig.tight_layout()
 save(fig, "fig_2_9_residuals")
 
-# ── контрольные числа главы 2 ────────────────────────────────────
+# контрольные числа
 r_xga = train[["xg", "xA"]].sum(axis=1).corr(train["log_value"])
 r_ga = train[["gls", "ast"]].sum(axis=1).corr(train["log_value"])
 u = sps.mannwhitneyu(train.loc[train["contract_years_left"] >= 3, "log_value"],

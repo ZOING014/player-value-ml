@@ -1,9 +1,4 @@
-# -*- coding: utf-8 -*-
-"""Диагностика абляции: за счёт чего CatBoost на «сырых» признаках сильнее плана ПР2;
-поведение модели с категорией club на новых клубах (25/26).
 
-Синхронизировано с run_pr3.py и кодом ПР2: load_season, log_value,
-club_main; корень проекта и путь к final.xlsx определяются в features.py."""
 import os
 import sys
 import numpy as np
@@ -17,7 +12,7 @@ from features import (CAT_RAW, NUM_FULL, NUM_RAW, SRC, ClubTierTransformer,
 
 RS = 42
 
-raw = clean(load_season(SRC, "24-25"))          # как в run_pr3: season, club_main
+raw = clean(load_season(SRC, "24-25"))
 raw["log_value"] = np.log1p(raw["market_value_mln"])
 y = raw["log_value"].to_numpy()
 X = raw.drop(columns=["market_value_mln", "log_value", "season"])
@@ -32,7 +27,7 @@ def cv_mae(num_cols, cat_cols, tag):
     df_in = af
     est = cb()
     est.set_params(cat_features=list(cat_cols))
-    # ручная CV: передаем DataFrame с нужными столбцами
+
     maes = []
     for tr, te in splits:
         m = cb(); m.set_params(cat_features=list(cat_cols))
@@ -42,20 +37,17 @@ def cv_mae(num_cols, cat_cols, tag):
     print(f"{tag:52s} MAE(log) = {np.mean(maes):.3f} ± {np.std(maes):.3f}")
     return float(np.mean(maes))
 
-# ориентиры из основного прогона (run_pr3.py): план ПР2 -> M9 = 0.428,
-# сырые столбцы -> A2 = 0.401; ниже — декомпозиция: что даёт гранулярность
-# клуба, что -- полнота голевых метрик
-af = add_features(X)   # все исходные + engineered столбцы
+
+af = add_features(X)
 tier = ClubTierTransformer().fit(af, y)
-af["club_tier"] = tier.transform(af)["club_tier"]   # диагностический прогон: параметры на всем train
+af["club_tier"] = tier.transform(af)["club_tier"]
 
 print("--- декомпозиция прироста «сырых» признаков (числа + категории) ---")
-# (a) план ПР2 + club/position как категории (гранулярность)
+
 num_plan = NUM_FULL
 cv_mae(num_plan, ["club", "position", "age_group"], "план ПР2 + club+position (гранулярные кат.)")
 cv_mae(num_plan, ["club_tier", "position", "age_group"], "план ПР2 + position гранулярная")
 cv_mae(num_plan, ["club", "position_group", "age_group"], "план ПР2 + club гранулярный")
-# (b) план ПР2 + полные голевые (gls, ast, xg, xA) + min без cap
 num_ext = num_plan + ["gls", "ast", "xg", "xA", "min"]
 cv_mae(num_ext, ["club_tier", "position_group", "age_group"], "план + gls/ast/xg/xA/min (полные голевые)")
 

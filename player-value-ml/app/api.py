@@ -1,14 +1,4 @@
-# -*- coding: utf-8 -*-
-"""Программный интерфейс системы — FastAPI (листинг 4 отчёта).
 
-    uvicorn app.api:app --port 8000     # из корня репозитория
-    документация: http://localhost:8000/docs
-
-Методы: POST /predict — прогноз по данным одного игрока; GET /player —
-последняя сохранённая оценка игрока из хранилища с тремя причинами SHAP
-и версией модели (F-07); GET /metrics — показатели последней порции;
-GET /health — состояние и версия действующей модели.
-"""
 import json
 import sys
 from pathlib import Path
@@ -22,17 +12,16 @@ from pydantic import BaseModel, Field
 
 _ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(_ROOT / "src"))
-import features as F          # noqa: E402
-import storage                # noqa: E402
-import quality                # noqa: E402
+import features as F
+import storage
+import quality
 
-CLUBS_2526 = quality.season_clubs(F.SRC, "25-26")      # 20 клубов сезона 2025/26
-POS_LIST = sorted(quality.POSITIONS)                    # 14 позиций
+CLUBS_2526 = quality.season_clubs(F.SRC, "25-26")
+POS_LIST = sorted(quality.POSITIONS)
 
 
 class Player(BaseModel):
-    """Строка игрока: 28 полей с ограничениями; некорректные значения
-    отклоняются с кодом 422 до обращения к модели."""
+
     player: str = Field(min_length=1)
     club: Literal[tuple(CLUBS_2526)]
     position: Literal[tuple(POS_LIST)]

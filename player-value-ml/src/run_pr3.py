@@ -1,19 +1,4 @@
-# -*- coding: utf-8 -*-
-"""ПР3: обучение и сравнение ML-моделей (таблица экспериментов, подбор
-гиперпараметров, выбор и сохранение итоговой модели).
 
-Протокол (методичка ПР3 + стратегия валидации из ПР1):
-- исходная часть = лист 24-25 (562 игрока); отложенная выборка 25/26 НЕ используется;
-- сравнение моделей по 5-блочной кросс-валидации GroupKFold по игроку
-  (отличие от KFold(5) из ПР2 обосновано в ПР1: игрок не должен попадать
-  в обучение и проверку одновременно);
-- все модели обучаются на одних и тех же пяти блоках;
-- случайность зафиксирована: random_state/random_seed = 42.
-
-Синхронизировано с кодом ПР2: load_season (лист 24-25, колонка season),
-primary_pos/pos_main, club_main, log_value; корень проекта определяется
-автоматически.
-"""
 import hashlib
 import json
 import os
@@ -41,11 +26,10 @@ from sklearn.tree import DecisionTreeRegressor
 
 from catboost import CatBoostRegressor
 
-# папка с features.py: при запуске как .py -- папка этого файла;
-# при интерактивном запуске (нет __file__) -- текущая рабочая папка
+
 try:
     _SRC_DIR = os.path.dirname(os.path.abspath(__file__))
-except NameError:  # интерактивная ячейка: __file__ не определена
+except NameError:
     _SRC_DIR = os.getcwd()
 sys.path.insert(0, _SRC_DIR)
 from features import (CAT_FULL, NUM_FULL, NUM_RAW, CAT_RAW, ROOT, SRC,
@@ -53,7 +37,7 @@ from features import (CAT_FULL, NUM_FULL, NUM_RAW, CAT_RAW, ROOT, SRC,
                        make_cat_pipeline, make_pipeline, make_rule_pipeline)
 
 def cb(params=None):
-    """CatBoostRegressor с категориальными признаками и фиксированным seed."""
+
     base = dict(cat_features=CAT_FULL, random_seed=RS, verbose=0,
                 allow_writing_files=False)
     if params:
@@ -61,33 +45,33 @@ def cb(params=None):
     return CatBoostRegressor(**base)
 
 FIG = f"{ROOT}/reports/figures"
-os.makedirs(f"{ROOT}/reports/figures", exist_ok=True)  # создаст и reports/
+os.makedirs(f"{ROOT}/reports/figures", exist_ok=True)
 os.makedirs(f"{ROOT}/models", exist_ok=True)
 RS = 42
 TODAY = str(date.today())
 
-# ------------------------------------------------------------------ данные
-raw = load_season(SRC, "24-25")                     # + колонка season (ПР2)
+
+raw = load_season(SRC, "24-25")
 df = clean(raw)
-df["log_value"] = np.log1p(df["market_value_mln"])  # целевая (ПР2)
-y = df["log_value"].to_numpy()                      # log(1+стоимость), ПР2 H1
+df["log_value"] = np.log1p(df["market_value_mln"])
+y = df["log_value"].to_numpy()
 X = df.drop(columns=["market_value_mln", "log_value", "season"])
 print(f"train: {X.shape[0]} игроков, целевая: log_value = log1p(market_value_mln), "
       f"медиана стоимости {df.market_value_mln.median():.0f} млн €; источник: {SRC}")
 
 cv = GroupKFold(n_splits=5)
-CV_SPLITS = list(cv.split(X, y, groups=df["player"]))    # одни блоки для всех
+CV_SPLITS = list(cv.split(X, y, groups=df["player"]))
 fold_sizes = [len(te) for _, te in CV_SPLITS]
 print("folds (игроков в блоке):", fold_sizes)
 
-# фиксация состава блоков: номер блока для каждого игрока (reports/folds.csv)
+
 fold_id = np.zeros(len(df), dtype=int)
 for _i, (_tr, _te) in enumerate(CV_SPLITS, 1):
     fold_id[_te] = _i
 df[["player", "club"]].assign(fold=fold_id).to_csv(
     f"{ROOT}/reports/folds.csv", index=False)
 
-# ------------------------------------------------------------------ метрики
+
 def _mdape(y_true, y_pred):
     yt = np.expm1(np.asarray(y_true, float))
     yp = np.expm1(np.asarray(y_pred, float))
@@ -97,7 +81,7 @@ def _mdape(y_true, y_pred):
 mdape_scorer = make_scorer(_mdape, greater_is_better=False)
 SCORING = {"mae": "neg_mean_absolute_error", "r2": "r2", "mdape": mdape_scorer}
 
-rows = []          # строки experiments.csv: метрики ПО БЛОКАМ
+rows = []
 
 
 def evaluate(tag, model_desc, est, engineered_ns="полный"):
@@ -127,14 +111,14 @@ def evaluate(tag, model_desc, est, engineered_ns="полный"):
 
 summary = []
 
-# ================================================================ базовые решения
+
 b0 = evaluate("B0", "Константа: медиана (DummyRegressor)",
               make_pipeline(DummyRegressor(strategy="median")))
 b1 = evaluate("B1", "Правило: медиана по типу клуба x позиции x возрасту",
               make_rule_pipeline())
 summary += [b0, b1]
 
-# ================================================================ линейные модели
+
 s_lr = evaluate("M0", "Линейная регрессия (без регуляризации)",
                 make_pipeline(LinearRegression()))
 
@@ -168,8 +152,7 @@ s_lasso = evaluate("M2", f"Lasso L1 (alpha={best_a_lasso}), "
                                        max_iter=50000)))
 summary += [s_lr, s_ridge, s_lasso]
 
-# --- рисунок: влияние силы регуляризации -------------------------------
-# шрифты: пробуем DejaVu Sans и Liberation Sans (если доступны в системе)
+
 import matplotlib.font_manager as fm
 for _fpath in ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
                "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"):
@@ -231,7 +214,7 @@ for nm in ("Ridge", "Lasso"):
     print(f"  {nm}: MAE={[round(v,3) for v in m]}")
     print(f"  {nm}: ненулевых={nzc}")
 
-# --- коэффициенты лучшей Ridge ------------------------------------------
+
 ridge_pipe = make_pipeline(Ridge(alpha=best_a_ridge, random_state=RS)).fit(X, y)
 names = ridge_pipe[-2].get_feature_names_out()
 coefs = ridge_pipe[-1].coef_
@@ -244,7 +227,7 @@ coef_tbl.to_csv(f"{ROOT}/reports/ridge_coefficients.csv", index=False)
 print("\nТоп-10 коэффициентов Ridge:")
 print(coef_tbl.head(10).to_string(index=False))
 
-# ================================================================ kNN и дерево
+
 knn_grid = GridSearchCV(make_pipeline(KNeighborsRegressor()),
                         {"model__n_neighbors": [5, 10, 15, 25, 40]},
                         cv=CV_SPLITS, scoring="neg_mean_absolute_error")
@@ -254,7 +237,7 @@ print(f"\nkNN: лучшее k = {best_k} (MAE(log) = {-knn_grid.best_score_:.3f}
 s_knn = evaluate("M3", f"kNN (k={best_k})",
                  make_pipeline(KNeighborsRegressor(n_neighbors=best_k)))
 
-# --- SVR: перебор силы регуляризации C -----------------------------------
+
 svr_grid = GridSearchCV(make_pipeline(SVR(kernel="rbf")),
                         {"model__C": [1, 3, 10]},
                         cv=CV_SPLITS, scoring="neg_mean_absolute_error")
@@ -265,7 +248,7 @@ print(f"\nSVR (RBF): лучший C = {best_c_svr} "
 s_svr = evaluate("M7", f"SVR, ядро RBF (C={best_c_svr})",
                  make_pipeline(SVR(kernel="rbf", C=best_c_svr)))
 
-# --- дерево: зависимость качества от глубины ----------------------------
+
 depths = list(range(1, 16)) + [None]
 tr_curve, cv_curve = [], []
 for d in depths:
@@ -309,7 +292,7 @@ fig.savefig(f"{FIG}/pr3_02_tree_depth.png", dpi=200, facecolor="white")
 plt.close(fig)
 print("рисунок 02 сохранён")
 
-# ================================================================ ансамбли
+
 rf_default = make_pipeline(
     RandomForestRegressor(n_estimators=300, random_state=RS, n_jobs=-1))
 s_rf0 = evaluate("M6", "Случайный лес (300 дер., параметры по умолч.)",
@@ -352,7 +335,7 @@ s_cb = evaluate("M9", f"CatBoost (глубина {cb_best['model__depth']}, lr="
                 make_cat_pipeline(cb_best_est))
 summary += [s_rf0, s_cb0, s_cb]
 
-# ================================================================ абляция: польза новых признаков
+
 print("\n--- абляция: «сырые» признаки против плана ПР2 ---")
 s_ridge_raw = evaluate("A1", "Ridge: сырые признаки (без инжиниринга)",
                        make_pipeline(Ridge(alpha=best_a_ridge, random_state=RS),
@@ -375,9 +358,9 @@ s_lr_raw = evaluate("A3", "Линейная регрессия: сырые пр�
                                   num_cols=NUM_RAW, cat_cols=CAT_RAW,
                                   engineered=False),
                     engineered_ns="сырые")
-summary += [s_ridge_raw, s_cb_raw, s_lr_raw]   # абляция: в сводке, но не в выборе
+summary += [s_ridge_raw, s_cb_raw, s_lr_raw]
 
-# ================================================================ сводка и выбор
+
 sum_df = pd.DataFrame(summary)
 print("\n" + "=" * 100)
 print(sum_df.to_string(index=False,
@@ -386,7 +369,7 @@ print(sum_df.to_string(index=False,
                   "time": "{:.2f}".format}))
 
 RULE_DELTA = 0.010
-# абляция (A*) в выборе не участвует -- сравнение семейств ведётся на плане ПР2
+
 cand = (sum_df[~sum_df["tag"].str.startswith("A")]
         .sort_values("mae").reset_index(drop=True))
 winner = cand.iloc[0]
@@ -394,13 +377,13 @@ runner = cand.iloc[1]
 if (runner.mae - winner.mae) < RULE_DELTA and runner.time < winner.time / 2:
     chosen, reason = runner, (f"разница MAE < {RULE_DELTA:.3f}, "
                               "выбрана более простая и быстрая")
-    # при правиле «проще»: приоритет линейной > kNN > дерево > лес > бустинг
+
 else:
     chosen, reason = winner, "минимальный средний MAE(log)"
 print(f"\nПобедитель: {winner.tag} {winner.model}")
 print(f"Выбрана: {chosen.tag} {chosen.model} — {reason}")
 
-# ================================================================ итоговая модель
+
 def rebuild(tag):
     if tag == s_lr["tag"]:
         return make_pipeline(LinearRegression())
@@ -453,7 +436,6 @@ json.dump(info, open(f"{ROOT}/models/model_v1.json", "w", encoding="utf-8"),
           indent=1, ensure_ascii=False)
 print("\nmodel_v1 сохранён:", info["algorithm"])
 
-# ================================================================ OOF итоговой конфигурации
 oof_est = rebuild(chosen.tag)
 oof = cross_val_predict(oof_est, X, y, cv=CV_SPLITS)
 oof_df = pd.DataFrame({
@@ -481,7 +463,7 @@ neg_pred = int((oof_df.y_pred_mln < 0).sum())
 print("квантили остатка (log):", q.to_dict())
 print(f"в пределах ±0.5 log: {share05:.1f} %; отрицательных прогнозов: {neg_pred}")
 
-# --- breakdown по позициям и типам клубов --------------------------------
+
 br_pos = (oof_df.groupby("position_group")
           .agg(n=("player", "count"),
                MdAPE_pct=("abs_pct_err", lambda s: round(float(np.median(s)), 1)),
@@ -490,7 +472,7 @@ br_pos = (oof_df.groupby("position_group")
           .loc[["GK", "DF", "MF", "FW"]])
 print("\nBreakdown по позициям:\n", br_pos.to_string())
 
-tiers = make_pipeline(Ridge(alpha=1)).fit(X, y)  # любой pipeline с club_tier
+tiers = make_pipeline(Ridge(alpha=1)).fit(X, y)
 tier_map = tiers[1].tiers_
 oof_df["club_tier"] = df["club_main"].map(tier_map)
 br_tier = (oof_df.groupby("club_tier")
@@ -502,14 +484,14 @@ print("\nBreakdown по типам клубов:\n", br_tier.to_string())
 br_tier.to_csv(f"{ROOT}/reports/breakdown_tier.csv")
 br_pos.to_csv(f"{ROOT}/reports/breakdown_pos.csv")
 
-# --- топ пере/недооценённых (ранжирование в log-пространстве) --------------
+
 cols = ["player", "club", "position_group", "y_true_mln", "y_pred_mln", "resid_log"]
 top_under = oof_df.nlargest(5, "resid_log")[cols]
 top_over = oof_df.nsmallest(5, "resid_log")[cols]
 print("\nТоп-5 недооценённых (рынок выше прогноза):\n", top_under.to_string(index=False))
 print("\nТоп-5 переоценённых (рынок ниже прогноза):\n", top_over.to_string(index=False))
 
-# ================================================================ рисунки OOF
+
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.2, 4.1), constrained_layout=True)
 col_map = {"GK": GRAY, "DF": BLUE, "MF": "#55A868", "FW": ORANGE}
 for grp, c in col_map.items():
@@ -559,13 +541,13 @@ fig.savefig(f"{FIG}/pr3_05_residuals_top.png", dpi=200, facecolor="white")
 plt.close(fig)
 print("рисунок 05 сохранён")
 
-# ================================================================ важность признаков
+
 imp = None
 model_step = final_est[-1]
 if isinstance(model_step, CatBoostRegressor):
     feats = NUM_FULL + CAT_FULL
     imp = pd.Series(model_step.get_feature_importance(), index=feats)
-else:  # RF / дерево
+else:
     fn = final_est[-2].get_feature_names_out()
     imp = pd.Series(model_step.feature_importances_,
                     index=[f.replace("num__", "").replace("cat__", "") for f in fn])
@@ -584,7 +566,7 @@ fig.savefig(f"{FIG}/pr3_06_feature_importance.png", dpi=200, facecolor="white")
 plt.close(fig)
 print("рисунок 06 сохранён")
 
-# ================================================================ рисунок сравнения моделей
+
 order = sum_df.sort_values("mae", ascending=False)
 fig, ax = plt.subplots(figsize=(8.2, 6.3), constrained_layout=True)
 colors = []
@@ -594,7 +576,7 @@ for _, r in order.iterrows():
     elif r.tag == chosen.tag:
         colors.append(ORANGE)
     elif r.tag.startswith("A"):
-        colors.append("#A9BCD4")   # абляция: светлый оттенок
+        colors.append("#A9BCD4")
     else:
         colors.append(BLUE)
 short = {"B0": "Константа (медиана)",
@@ -617,7 +599,7 @@ fig.savefig(f"{FIG}/pr3_03_model_comparison.png", dpi=200, facecolor="white")
 plt.close(fig)
 print("рисунок 03 сохранён")
 
-# ================================================================ experiments.csv + повторяемость
+
 pd.DataFrame(rows).to_csv(f"{ROOT}/reports/experiments.csv", index=False)
 print(f"\nexperiments.csv: {len(rows)} строк по блокам")
 

@@ -1,17 +1,11 @@
-# -*- coding: utf-8 -*-
-"""Хранилище системы — SQLite data/player_value.db, четыре таблицы (листинг 1 отчёта).
 
-Идемпотентность: первичные ключи (batch, player) и (batch, metric) вместе с
-INSERT OR REPLACE — повторная обработка той же порции не создаёт дубликатов,
-а перезаписывает результаты.
-"""
 import json
 import sqlite3
 from pathlib import Path
 
 import pandas as pd
 
-# корень проекта: src/..
+
 try:
     ROOT = Path(__file__).resolve().parents[1]
 except NameError:
@@ -52,14 +46,12 @@ RAW_COLS = ["batch", "player", "season", "club", "position", "Age", "min", "mp",
 
 
 def connect():
-    """Соединение с хранилищем; схема создаётся при первом обращении."""
     con = sqlite3.connect(DB)
     con.executescript(SCHEMA)
     return con
 
 
 def _insert_or_replace(con, table, df, cols):
-    """INSERT OR REPLACE по списку колонок (идемпотентность по первичному ключу)."""
     sql = (f"INSERT OR REPLACE INTO {table} ({', '.join(cols)}) "
            f"VALUES ({', '.join('?' * len(cols))})")
     rows = [tuple(None if pd.isna(v) else v for v in rec)
@@ -68,7 +60,7 @@ def _insert_or_replace(con, table, df, cols):
 
 
 def save_raw(con, df, batch):
-    """Исходные записи порции -> raw_data (INSERT OR REPLACE)."""
+
     d = df.copy()
     d["batch"] = batch
     for c in RAW_COLS:
@@ -78,7 +70,7 @@ def save_raw(con, df, batch):
 
 
 def save_predictions(con, batch, df):
-    """Прогнозы действующей модели -> predictions (INSERT OR REPLACE)."""
+
     d = df.copy()
     d["batch"] = batch
     cols = ["batch", "player", "pred_log", "pred_value_mln", "y_true_mln",
@@ -90,7 +82,7 @@ def save_predictions(con, batch, df):
 
 
 def save_metrics(con, batch, metrics, processed_at=None):
-    """Показатели порции -> metrics_history: одна запись на показатель."""
+
     rows = [(batch, processed_at, k, float(v))
             for k, v in metrics.items() if v is not None]
     con.executemany(
@@ -99,7 +91,7 @@ def save_metrics(con, batch, metrics, processed_at=None):
 
 
 def log_run(con, batch, status, rows, seconds, model_version, message=""):
-    """Запись в журнал запусков."""
+
     from datetime import datetime
     con.execute(
         "INSERT INTO runs (batch, started_at, status, rows, seconds, "
@@ -108,7 +100,7 @@ def log_run(con, batch, status, rows, seconds, model_version, message=""):
          int(rows), round(float(seconds), 2), model_version, message))
 
 
-# ------------------------------------------------------------------- чтение
+
 def read_metrics_history(con):
     return pd.read_sql("SELECT * FROM metrics_history ORDER BY rowid", con)
 
@@ -122,7 +114,7 @@ def read_runs(con):
 
 
 def last_metrics(con, batch=None):
-    """Показатели последней (или указанной) порции как словарь."""
+
     if batch is None:
         r = con.execute("SELECT batch FROM metrics_history ORDER BY rowid DESC LIMIT 1")
         row = r.fetchone()

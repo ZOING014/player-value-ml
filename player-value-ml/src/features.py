@@ -1,17 +1,3 @@
-# -*- coding: utf-8 -*-
-"""Пайплайн подготовки данных и признаков.
-
-Реализация плана признаков из ПР2 (таблица 3.2 отчёта ПР2) средствами
-scikit-learn: clean -> add_features -> ClubTierTransformer -> ColumnTransformer.
-Любой файл (final.xlsx или порция batch_XX.csv) превращается в матрицу признаков
-одной функцией build_frame / одним Pipeline.
-
-Синхронизировано с кодом ПР2:
-- load_season / колонка season / log_value / pos_main / club_main — те же;
-- группировка позиций — функция primary_pos из ПР2;
-- корень проекта — папка репозитория player-value-ml/ (определяется
-  автоматически по расположению этого файла).
-"""
 import numpy as np
 import pandas as pd
 from pathlib import Path
@@ -22,23 +8,15 @@ from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 
-# ---------------------------------------------------------------- константы
 BIG6 = ["Arsenal", "Chelsea", "Liverpool", "Manchester City",
         "Manchester United", "Tottenham Hotspur"]
 
-# ------------------------------------------------- корень проекта и источник
-
 def _find_root():
-    """Корень проекта — папка репозитория player-value-ml/
-    (родительская папка для src/, в которой лежит этот файл)."""
     return Path(__file__).resolve().parents[1]
 
 
 ROOT = _find_root()
-
-
 def find_source():
-    """Путь к final.xlsx: data/raw/ (основное место) или корень проекта."""
     for cand in (ROOT / "data" / "raw" / "final.xlsx", ROOT / "final.xlsx"):
         if cand.exists():
             return cand
@@ -50,16 +28,12 @@ SRC = find_source()
 
 
 def load_season(path, sheet):
-    """Лист final.xlsx -> DataFrame; добавляет колонку season (ПР2)."""
     df = pd.read_excel(path, sheet_name=sheet)
     df["season"] = sheet
     return df
 
 
 def primary_pos(p):
-    """Маппинг конкретных позиций в 4 группы (ПР2, колонка pos_main).
-    ВАЖНО: LM/RM — это полузащитники (MF), а не защитники.
-    """
     p = str(p).strip().upper()
     if p.startswith('GK'): return 'GK'
     if p.startswith(('CB', 'LB', 'RB', 'DF', 'LWB', 'RWB')): return 'DF'
@@ -67,12 +41,10 @@ def primary_pos(p):
     if p.startswith(('ST', 'CF', 'LW', 'RW', 'FW', 'LWF', 'RWF')): return 'FW'
     return 'Other'
 
-AGE_BINS = [0, 21, 25, 29, 33, 99]           # 17-21 / 22-25 / 26-29 / 30-33 / 34+
-# нижняя граница 0 (а не 16): игрок 16 лет (25/26) получает группу 17-21,
-# а не NaN — фикс, внесённый при проверке на новых данных (гл. 4.1 отчёта)
+AGE_BINS = [0, 21, 25, 29, 33, 99]
 AGE_LABELS = ["17-21", "22-25", "26-29", "30-33", "34+"]
-AGE_PEAK = (22, 29)                           # H3: пик 26.5 лет, диапазон 22-29
-MINUTES_CAP = 2500                            # насыщение после 2500 минут (ПР2, рис. 1.5)
+AGE_PEAK = (22, 29)
+MINUTES_CAP = 2500
 
 # Полный набор (план ПР2): 22 числовых + 3 категориальных
 NUM_FULL = ["Age", "contract_years_left", "mp", "minutes_capped",
@@ -97,29 +69,18 @@ def _to_df(X):
     return X if isinstance(X, pd.DataFrame) else pd.DataFrame(X)
 
 
-# ---------------------------------------------------------------- очистка
 def clean(df):
-    """Очистка без параметров (правила из ПР2, таблица 1.3 отчёта ПР2).
-    Синхронно с кодом ПР2: числовые столбцы через pd.to_numeric(errors=
-    'coerce'), club_main — часть названия клуба до «/» (в данных слэшей нет,
-    поэтому значения не меняются); season не трогается."""
     df = df.copy()
-    df = df.drop_duplicates(subset=["player"])          # Д1: игрок уникален
+    df = df.drop_duplicates(subset=["player"])
     num = [c for c in df.columns
            if c not in ("player", "club", "position", "season")]
     df[num] = df[num].apply(pd.to_numeric, errors="coerce")
     df["position"] = df["position"].astype(str)
     df["club"] = df["club"].astype(str)
-    df["club_main"] = df["club"].str.split("/").str[0].str.strip()  # нормализация (ПР2)
+    df["club_main"] = df["club"].str.split("/").str[0].str.strip()
     return df
 
-
-# -------------------------------------------------------- производные признаки
 def add_features(df):
-    """Новые признаки по плану ПР2 + группировка позиций из ПР2
-    (pos_main; position_group — то же значение под именем плана ПР2).
-    Функция без параметров -> одинакова для обучения и инференса
-    (шаги 4 и 7 конвейера ПР2)."""
     df = _to_df(df).copy()
     df["pos_main"] = df["position"].apply(primary_pos)   # группировка ПР2
     df["position_group"] = df["pos_main"]
@@ -131,28 +92,12 @@ def add_features(df):
 
 
 class ClubTierTransformer(BaseEstimator, TransformerMixin):
-    """club_tier = top6 / middle / bottom (план ПР2, H5-residuals).
-
-    top6   -- канонический список big six;
-    middle -- клуб, чья медианная log-стоимость на обучающем блоке не ниже
-              медианы лиги (порядок сохраняется: медиана коммутирует с
-              монотонным log);
-    bottom -- остальные клубы;
-    unknown club (нет в обучении, напр. Burnley/Leeds/Sunderland в 25/26) ->
-    middle по умолчанию.
-    Ключ -- club_main (нормализация из ПР2). Параметры оцениваются
-    заново на каждом обучающем блоке внутри Pipeline, поэтому утечки нет.
-    """
-
     def fit(self, X, y=None):
         df = _to_df(X)
         if y is None:
             raise ValueError("ClubTierTransformer требует y при fit")
         yv = np.asarray(y, dtype=float)
         self.league_med_ = float(np.median(yv))
-        # индекс от df: y приходит массивом, а срезы блоков CV сохраняют
-        # исходный индекс -- без index=df.index groupby сопоставит значения
-        # чужих игроков (выравнивание по объединению индексов)
         self.club_med_ = pd.Series(yv, index=df.index).groupby(df["club_main"]).median()
         tiers = {}
         for club, m in self.club_med_.items():
@@ -170,12 +115,6 @@ class ClubTierTransformer(BaseEstimator, TransformerMixin):
 
 
 class RuleMedian(BaseEstimator, RegressorMixin):
-    """Базовое решение: медиана log-стоимости по ячейке
-    «тип клуба x группа позиции x пик возраста (22-29 / остальное)»
-    (24 ячейки), при пустой ячейке -- медиана по «тип клуба x позиция»,
-    затем по позиции, затем глобальная медиана. Клуб -- по club_tier
-    (обучается на блоке, как у моделей), поэтому утечки нет."""
-
     def fit(self, X, y=None):
         df = _to_df(X)
         yv = np.asarray(y, dtype=float)
@@ -210,7 +149,7 @@ class RuleMedian(BaseEstimator, RegressorMixin):
         return np.asarray(vals)
 
 
-# ---------------------------------------------------------------- пайплайны
+# пайплайны
 def _prep(num_cols, cat_cols):
     num = Pipeline([("impute", SimpleImputer(strategy="median")),
                     ("scale", StandardScaler())])
@@ -219,10 +158,6 @@ def _prep(num_cols, cat_cols):
 
 
 def make_pipeline(model, num_cols=NUM_FULL, cat_cols=CAT_FULL, engineered=True):
-    """Единый пайплайн: [features -> tier] -> prep -> model.
-
-    engineered=False -> «сырые» признаки (для оценки пользы новых).
-    """
     steps = []
     if engineered:
         steps.append(("features", FunctionTransformer(add_features)))
@@ -239,10 +174,9 @@ def make_rule_pipeline():
 
 
 class ColumnSelector(BaseEstimator, TransformerMixin):
-    """Отбор столбцов признаков (модульный класс -- сериализуется joblib)."""
 
     def __init__(self, columns):
-        self.columns = columns  # без преобразования: sklearn-clone требует идентичности
+        self.columns = columns
 
     def fit(self, X, y=None):
         return self
@@ -253,9 +187,6 @@ class ColumnSelector(BaseEstimator, TransformerMixin):
 
 def make_cat_pipeline(model, num_cols=NUM_FULL, cat_cols=CAT_FULL,
                       engineered=True):
-    """CatBoost: встроенная обработка категорий (позиция, клуб-тир, возраст),
-    числовые признаки без масштабирования (обоснование стека в ПР1).
-    engineered=False -> «сырые» признаки (position/club) для абляции."""
     steps = []
     if engineered:
         steps.append(("features", FunctionTransformer(add_features)))
@@ -266,10 +197,6 @@ def make_cat_pipeline(model, num_cols=NUM_FULL, cat_cols=CAT_FULL,
 
 
 def build_frame(path_or_df, sheet=None):
-    """Одна команда: файл (final.xlsx / batch_XX.csv) -> очищенная таблица
-    со всеми производными признаками (шаги 1-4 и 7 конвейера ПР2).
-    Схема синхронна с планом ПР2 (train.csv): колонки
-    season, log_value, pos_main, club_main добавляются так же."""
     if isinstance(path_or_df, pd.DataFrame):
         raw = path_or_df
     elif str(path_or_df).endswith((".xlsx",)):
@@ -283,19 +210,12 @@ def build_frame(path_or_df, sheet=None):
 
 
 def raw_X(frame):
-    """Матрица-вход пайплайна: целевая и служебные колонки убираются,
-    все исходные столбцы (player, club, position, статистика) остаются —
-    пайплайн сам отберёт нужные признаки."""
     drop = [c for c in ("market_value_mln", "log_value", "season")
             if c in frame.columns]
     return frame.drop(columns=drop)
 
 
 class PreSteps:
-    """Адаптер признаковой части пайплайна: transform через обученные шаги
-    без пересборки нового Pipeline (sklearn предупреждает о «необученном»
-    конвейере, хотя шаги обучены)."""
-
     def __init__(self, pipeline):
         self.steps = pipeline.steps[:-1]
 
@@ -306,21 +226,12 @@ class PreSteps:
 
 
 class CatBoostFix(CatBoostRegressor):
-    """CatBoostRegressor, принимающий cat_features в fit (а не только в
-    конструкторе). Живёт в общем модуле, чтобы joblib-файлы моделей
-    загружались из любого скрипта (pickle ссылается на features.CatBoostFix).
-    GridSearchCV(clonит по get_params) видит cat_features корректно."""
-
     def __init__(self, **params):
         self._cat = params.pop("cat_features", None)
         super().__init__(**params)
 
     def get_params(self, deep=True):
         p = dict(super().get_params())
-        # после joblib.load CatBoost восстанавливает объект через свой
-        # __setstate__ (без вызова нашего __init__), поэтому _cat может
-        # отсутствовать: для predict он не нужен (модель хранит свои
-        # категориальные признаки внутри)
         p["cat_features"] = getattr(self, "_cat", None)
         return p
 
@@ -335,7 +246,6 @@ class CatBoostFix(CatBoostRegressor):
 
 
 def _fmt_value(v):
-    """Значение признака для текстовой причины SHAP."""
     if isinstance(v, str):
         return v
     f = float(v)
@@ -343,11 +253,6 @@ def _fmt_value(v):
 
 
 def shap_top3(pipeline, frame):
-    """Три главные причины прогноза (SHAP CatBoost, требование F-04).
-
-    Возвращает (список причин по строкам, матрицу признаков). Причина —
-    строка вида «club_tier=top6 (+0.48)»: признак, его значение, вклад.
-    """
     from catboost import Pool
     pre = PreSteps(pipeline)
     cat = pipeline.steps[-1][1]

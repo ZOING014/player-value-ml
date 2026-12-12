@@ -1,8 +1,4 @@
-# -*- coding: utf-8 -*-
-"""Пять автотестов API (листинг 6 отчёта). Запуск из корня репозитория:
 
-    pytest tests/ -v
-"""
 import sys
 from pathlib import Path
 
@@ -12,9 +8,9 @@ _ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(_ROOT / "src"))
 sys.path.insert(0, str(_ROOT / "app"))
 
-from fastapi.testclient import TestClient   # noqa: E402
+from fastapi.testclient import TestClient
 
-import api                                    # noqa: E402
+import api
 
 client = TestClient(api.app)
 
@@ -31,7 +27,7 @@ VALID_PLAYER = {
 
 
 def test_health():
-    """GET /health отдаёт состояние и версию действующей модели."""
+
     r = client.get("/health")
     assert r.status_code == 200
     body = r.json()
@@ -40,7 +36,7 @@ def test_health():
 
 
 def test_predict_valid():
-    """POST /predict с корректными данными возвращает оценку с версией модели."""
+
     r = client.post("/predict", json=VALID_PLAYER)
     assert r.status_code == 200
     body = r.json()
@@ -51,8 +47,7 @@ def test_predict_valid():
 
 
 def test_predict_invalid_values():
-    """Некорректные значения (возраст, позиция, клуб) отклоняются кодом 422
-    с сообщением до обращения к модели."""
+
     bad = dict(VALID_PLAYER, Age=-5, position="XX", club="Real Madrid")
     r = client.post("/predict", json=bad)
     assert r.status_code == 422
@@ -63,8 +58,6 @@ def test_predict_invalid_values():
 
 
 def test_player_endpoint():
-    """GET /player отдаёт последнюю сохранённую оценку с тремя причинами SHAP
-    (требование F-07); если игрок не обработан — found = false."""
     r = client.get("/player", params={"name": "Declan Rice"})
     assert r.status_code == 200
     body = r.json()
@@ -77,8 +70,7 @@ def test_player_endpoint():
 
 
 def test_boundary_and_metrics():
-    """Граничные значения формума проходят; GET /metrics отдаёт показатели
-    последней порции (или пустой словарь до первой порции)."""
+
     edge = dict(VALID_PLAYER, Age=45, mp=38, crdy=20, crdr=5,
                 contract_years_left=15, is_english=0)
     r = client.post("/predict", json=edge)
