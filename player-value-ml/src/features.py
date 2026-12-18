@@ -46,7 +46,7 @@ AGE_LABELS = ["17-21", "22-25", "26-29", "30-33", "34+"]
 AGE_PEAK = (22, 29)
 MINUTES_CAP = 2500
 
-# Полный набор (план ПР2): 22 числовых + 3 категориальных
+
 NUM_FULL = ["Age", "contract_years_left", "mp", "minutes_capped",
             "xg_xa_productivity", "chances_created", "big_chances_created",
             "dribbles_attempted", "successful_crosses", "pass_accuracy",
@@ -55,7 +55,7 @@ NUM_FULL = ["Age", "contract_years_left", "mp", "minutes_capped",
             "is_english", "is_gk", "age_peak_flag"]
 CAT_FULL = ["position_group", "club_tier", "age_group"]
 
-# «Сырой» набор для оценки пользы новых признаков (без инжиниринга ПР2)
+
 NUM_RAW = ["Age", "min", "mp", "gls", "ast", "xg", "xA", "pass_accuracy",
            "accurate_passes", "accurate_long_balls", "chances_created",
            "big_chances_created", "dribbles_attempted", "successful_crosses",
@@ -82,12 +82,12 @@ def clean(df):
 
 def add_features(df):
     df = _to_df(df).copy()
-    df["pos_main"] = df["position"].apply(primary_pos)   # группировка ПР2
+    df["pos_main"] = df["position"].apply(primary_pos)   
     df["position_group"] = df["pos_main"]
     df["age_group"] = pd.cut(df["Age"], AGE_BINS, labels=AGE_LABELS).astype(str)
-    df["age_peak_flag"] = df["Age"].between(*AGE_PEAK).astype(int)   # H3
-    df["minutes_capped"] = df["min"].clip(upper=MINUTES_CAP)         # насыщение
-    df["xg_xa_productivity"] = df["xg"] + df["xA"]                   # H5
+    df["age_peak_flag"] = df["Age"].between(*AGE_PEAK).astype(int)   
+    df["minutes_capped"] = df["min"].clip(upper=MINUTES_CAP)         
+    df["xg_xa_productivity"] = df["xg"] + df["xA"]                   
     return df
 
 
@@ -122,7 +122,7 @@ class RuleMedian(BaseEstimator, RegressorMixin):
         pos = df["position_group"].astype(str)
         peak = df["age_peak_flag"].astype(str)
         cell = tier + "|" + pos + "|" + peak
-        ys = pd.Series(yv, index=df.index)   # индекс от df, см. ClubTierTransformer
+        ys = pd.Series(yv, index=df.index)  
         self.cell_ = ys.groupby(cell).median().to_dict()
         self.tp_ = ys.groupby(tier + "|" + pos).median().to_dict()
         self.pg_ = ys.groupby(pos).median().to_dict()
@@ -149,7 +149,7 @@ class RuleMedian(BaseEstimator, RegressorMixin):
         return np.asarray(vals)
 
 
-# пайплайны
+
 def _prep(num_cols, cat_cols):
     num = Pipeline([("impute", SimpleImputer(strategy="median")),
                     ("scale", StandardScaler())])
@@ -200,12 +200,12 @@ def build_frame(path_or_df, sheet=None):
     if isinstance(path_or_df, pd.DataFrame):
         raw = path_or_df
     elif str(path_or_df).endswith((".xlsx",)):
-        raw = load_season(path_or_df, sheet)      # + season (ПР2)
+        raw = load_season(path_or_df, sheet)      
     else:
         raw = pd.read_csv(path_or_df)
     frame = add_features(clean(raw))
     if "market_value_mln" in frame.columns:
-        frame["log_value"] = np.log1p(frame["market_value_mln"])  # целевая (ПР2)
+        frame["log_value"] = np.log1p(frame["market_value_mln"])  
     return frame
 
 
