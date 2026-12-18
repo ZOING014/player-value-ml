@@ -1,4 +1,3 @@
-
 import json
 import sys
 from pathlib import Path
@@ -10,6 +9,7 @@ _ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(_ROOT / "src"))
 import monitor
 import storage
+import quality
 
 st.set_page_config(page_title="Оценка стоимости футболистов АПЛ",
                    layout="wide", page_icon="⚽")
@@ -93,10 +93,15 @@ st.caption("зона предупреждения 0.10–0.25; сигнал пе
 st.subheader("Топ-10 недооценённых игроков (прогноз модели выше рынка)")
 if not preds.empty and "y_true_mln" in preds.columns:
     top = preds.copy()
+    clubs = pd.read_sql_query("SELECT batch, player, club FROM raw_data", con)
+    top = top.merge(clubs, on=["batch", "player"], how="left")
+    top["проверка"] = (top["club"].str.split("/").str[0].str.strip()
+                       .isin(quality.NEW_CLUBS_2526)
+                       .map({True: "новый клуб: проверить вручную", False: ""}))
     top["недооценён, млн €"] = (top["pred_value_mln"] - top["y_true_mln"]).round(1)
     top = top.nlargest(10, "недооценён, млн €")[
         ["player", "batch", "pred_value_mln", "y_true_mln",
-         "недооценён, млн €", "shap_top3", "model_version"]]
+         "недооценён, млн €", "shap_top3", "model_version", "проверка"]]
     top = top.rename(columns={"player": "игрок", "batch": "порция",
                               "pred_value_mln": "прогноз, млн €",
                               "y_true_mln": "рынок, млн €",
@@ -104,7 +109,7 @@ if not preds.empty and "y_true_mln" in preds.columns:
                               "model_version": "версия"})
     st.dataframe(top, use_container_width=True)
     st.caption("главная причина оценки — SHAP; строки игроков новых клубов "
-               "помечаются для ручной проверки скаутом (ограничение паспорта)")
+               "помечены в столбце «проверка» (ограничение паспорта)")
 
 
 st.subheader("Журнал запусков")
